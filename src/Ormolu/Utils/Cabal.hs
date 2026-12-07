@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE RecordWildCards #-}
 
@@ -23,6 +24,9 @@ import Distribution.ModuleName (ModuleName)
 import Distribution.ModuleName qualified as ModuleName
 import Distribution.PackageDescription
 import Distribution.PackageDescription.Parsec
+#if MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Parsec.Error (perror)
+#endif
 import Distribution.Types.CondTree qualified as CT
 import Distribution.Utils.Path (getSymbolicPath)
 import Language.Haskell.Extension
@@ -126,7 +130,7 @@ parseCabalInfo cabalFileAsGiven sourceFileAsGiven = liftIO $ do
     cabalFileBs <- B.readFile cabalFile
     genericPackageDescription <-
       whenLeft (snd . runParseResult $ parseGenericPackageDescription cabalFileBs) $
-        throwIO . OrmoluCabalFileParsingFailed cabalFile . snd
+        throwIO . OrmoluCabalFileParsingFailed cabalFile . fmap toPError . snd
     let extensionsAndDeps =
           getExtensionAndDepsMap cabalFile genericPackageDescription
         localModules = getLocalModules genericPackageDescription
@@ -147,6 +151,11 @@ parseCabalInfo cabalFileAsGiven sourceFileAsGiven = liftIO $ do
         }
     )
   where
+#if MIN_VERSION_Cabal_syntax(3,18,0)
+    toPError = perror
+#else
+    toPError = id
+#endif
     whenLeft :: (Applicative f) => Either e a -> (e -> f a) -> f a
     whenLeft eitha ma = either ma pure eitha
 
@@ -203,7 +212,12 @@ getExtensionAndDepsMap cabalFile GenericPackageDescription {..} =
 
     buildMap f a = M.fromList ((,extsAndDeps) <$> files)
       where
-        (mergedA, _) = CT.ignoreConditions a
+#if MIN_VERSION_Cabal_syntax(3,18,0)
+        getMergedA = id
+#else
+        getMergedA = fst
+#endif
+        mergedA = getMergedA $ CT.ignoreConditions a
         (files, extsAndDeps) = f mergedA
 
     extractFromBuildInfo extraModules BuildInfo {..} = (,(exts, deps)) $ do
