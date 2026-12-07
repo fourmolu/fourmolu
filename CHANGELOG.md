@@ -1,3 +1,7 @@
+## Fourmolu 0.21.1.0
+
+* Support `Cabal-syntax-3.18`, and thus GHC 9.14.2 and 9.12.5 ([#560](https://github.com/fourmolu/fourmolu/pull/560)).
+
 ## Fourmolu 0.21.0.0
 
 * Import lines separated by comments without blank lines are now considered one import group
