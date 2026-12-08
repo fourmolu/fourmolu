@@ -4,7 +4,7 @@
 
 ## Fourmolu 0.21.0.0
 
-* Import lines separated by comments without blank lines are now considered one import group
+* Import lines separated by comments without blank lines are now considered one import group.
 
 ### Upstream changes:
 
@@ -365,9 +365,9 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.14.0.0
 
-* Provide `resolvePrinterOpts` instead of `fillMissingPrinterOpts`
+* Provide `resolvePrinterOpts` instead of `fillMissingPrinterOpts`.
 
-* Format configuration better in `--debug` output
+* Format configuration better in `--debug` output.
 
 ### Upstream changes:
 
@@ -638,14 +638,14 @@ Bug fixes:
 
 ## Fourmolu 0.7.0.1
 
-* Fix bad copy/paste where parsing errors for `haddock-style` would mention `CommaStyle`
-* Include relevant test files in sdist bundle
+* Fix bad copy/paste where parsing errors for `haddock-style` would mention `CommaStyle`.
+* Include relevant test files in sdist bundle.
 
 ## Fourmolu 0.7.0.0
 
-* Add `--quiet` flag to make the output quieter
-* Removed `--cabal-default-extensions` flag; the behavior is now enabled by default
-* Add `fixities` configuration to `fourmolu.yaml`
+* Add `--quiet` flag to make the output quieter.
+* Removed `--cabal-default-extensions` flag; the behavior is now enabled by default.
+* Add `fixities` configuration to `fourmolu.yaml`.
   * See the notes in the Ormolu changelog below, except instead of providing fixity information in a `.ormolu` file, it should be in a `fixities` config option in `fourmolu.yaml`, e.g.
 
   ```yaml
@@ -720,7 +720,7 @@ Bug fixes:
 * Fixed regression in 0.5.0.0 with multiline tuples. [#162](https://github.com/fourmolu/fourmolu/pull/162).
 * Fixed regression in 0.5.0.0 with multiline record types. [#160](https://github.com/fourmolu/fourmolu/pull/160).
 * Fixed regression in 0.5.0.0 with indentation after a list comprehension. [#149](https://github.com/fourmolu/fourmolu/pull/149).
-* Add `import-export-comma-style` configuration to allow leading commas in module import/export lists
+* Add `import-export-comma-style` configuration to allow leading commas in module import/export lists.
 
 ## Fourmolu 0.5.0.0
 
