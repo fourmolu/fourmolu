@@ -220,7 +220,7 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.18.0.0
 
-* Fix AST check with sort-constraints in data constructor ([#451](https://github.com/fourmolu/fourmolu/issues/451)
+* Fix AST check with sort-constraints in data constructor ([#451](https://github.com/fourmolu/fourmolu/issues/451))
 
 ### Upstream changes:
 
