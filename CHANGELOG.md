@@ -495,7 +495,7 @@ Now installable with GHCup! See README for details.
 ## Fourmolu 0.11.0.0
 
 * Added the `no-space` value for the `in-style` option. See [issue
-  291](https://github.com/fourmolu/fourmolu/291)
+  291](https://github.com/fourmolu/fourmolu/issues/291)
 
 ### Upstream changes:
 
