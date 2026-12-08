@@ -450,15 +450,15 @@ Now installable with GHCup! See README for details.
 ## Fourmolu 0.12.0.0
 
 * Add `single-constraint-parens` option for controlling parenthesis around constraints in type
-  signatures. See [issue 288](https://github.com/fourmolu/fourmolu/pull/304)
+  signatures. See [PR 304](https://github.com/fourmolu/fourmolu/pull/304)
 
 * Add `column-limit` option to try to insert line breaks when lines exceed a certain length.
   May break idempotence in some particularly painful cases.
-  See [issue 71](https://github.com/fourmolu/fourmolu/pull/305)
+  See [PR 305](https://github.com/fourmolu/fourmolu/pull/305)
 
 * Add a new CLI flag `--print-defaults` which makes fourmolu print default options to stdout.
   This can be used to generate default config which can be further tweaked by user `fourmolu --print-defaults > fourmolu.yaml`.
-  See [issue 307](https://github.com/fourmolu/fourmolu/pull/308)
+  See [PR 308](https://github.com/fourmolu/fourmolu/pull/308)
 
 ### Upstream changes:
 
@@ -613,7 +613,7 @@ Bug fixes:
 
 ## Fourmolu 0.8.0.0
 
-* Consolidate `import-export-comma-style` and `diff-friendly-import-export` into a new option `import-export-style` ([#201](https://github.com/fourmolu/fourmolu/pull/207))
+* Consolidate `import-export-comma-style` and `diff-friendly-import-export` into a new option `import-export-style` ([#207](https://github.com/fourmolu/fourmolu/pull/207))
 * Accept folders as input ([#213](https://github.com/fourmolu/fourmolu/issues/213))
 
 ### Upstream changes:
