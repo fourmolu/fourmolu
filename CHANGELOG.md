@@ -1,10 +1,10 @@
 ## Fourmolu 0.21.1.0
 
-* Support `Cabal-syntax-3.18`, and thus GHC 9.14.2 and 9.12.5 ([#560](https://github.com/fourmolu/fourmolu/pull/560)).
+* Support `Cabal-syntax-3.18`, and thus GHC 9.14.2 and 9.12.5. [#560](https://github.com/fourmolu/fourmolu/pull/560)
 
 ## Fourmolu 0.21.0.0
 
-* Import lines separated by comments without blank lines are now considered one import group
+* Import lines separated by comments without blank lines are now considered one import group.
 
 ### Upstream changes:
 
@@ -136,17 +136,17 @@
 
 Now installable with GHCup! See README for details.
 
-* Improve `import-grouping` configuration
+* Improve `import-grouping` configuration:
 
-    * Add the `scope` option for import grouping ([#525](https://github.com/fourmolu/fourmolu/pull/525)).
+    * Add the `scope` option for import grouping. [#525](https://github.com/fourmolu/fourmolu/pull/525)
 
-    * Deprecate the `match` option for import grouping in favor of `glob` and `scope` ([#525](https://github.com/fourmolu/fourmolu/pull/525)).
+    * Deprecate the `match` option for import grouping in favor of `glob` and `scope`. [#525](https://github.com/fourmolu/fourmolu/pull/525)
 
-    * Add the `import-list` option for import grouping ([#522](https://github.com/fourmolu/fourmolu/pull/522)).
+    * Add the `import-list` option for import grouping. [#522](https://github.com/fourmolu/fourmolu/pull/522)
 
-* Add a `record-style` to configure the placement of record braces. ([#467](https://github.com/fourmolu/fourmolu/issues/467))
+* Add a `record-style` to configure the placement of record braces. [#467](https://github.com/fourmolu/fourmolu/issues/467)
 
-* Fix applying `indent-wheres` configuration to pattern synonyms with explicit bidirectional `where` clauses ([#486](https://github.com/fourmolu/fourmolu/issues/486))
+* Fix applying `indent-wheres` configuration to pattern synonyms with explicit bidirectional `where` clauses. [#486](https://github.com/fourmolu/fourmolu/issues/486)
 
 ### Upstream changes:
 
@@ -196,9 +196,9 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.19.0.0
 
-* Add `haddock-location-signature`, to configure haddock location independently of `function-arrows` ([#376](https://github.com/fourmolu/fourmolu/issues/376))
+* Add `haddock-location-signature`, to configure haddock location independently of `function-arrows`. [#376](https://github.com/fourmolu/fourmolu/issues/376)
 
-* Add new `if-style` option to allow hanging then/else keywords ([#479](https://github.com/fourmolu/fourmolu/pull/479))
+* Add new `if-style` option to allow hanging then/else keywords. [#479](https://github.com/fourmolu/fourmolu/pull/479)
 
 ### Upstream changes:
 
@@ -220,7 +220,7 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.18.0.0
 
-* Fix AST check with sort-constraints in data constructor ([#451](https://github.com/fourmolu/fourmolu/issues/451)
+* Fix AST check with sort-constraints in data constructor. [#451](https://github.com/fourmolu/fourmolu/issues/451)
 
 ### Upstream changes:
 
@@ -254,21 +254,21 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.17.0.0
 
-* Add new `import-grouping` option to group imports with grouping rules specified in configuration ([#403](https://github.com/fourmolu/fourmolu/pull/403))
+* Add new `import-grouping` option to group imports with grouping rules specified in configuration. [#403](https://github.com/fourmolu/fourmolu/pull/403)
 
-* Add new `sort-constraints` option to sort constraints alphabetically ([#433](https://github.com/fourmolu/fourmolu/pull/433))
+* Add new `sort-constraints` option to sort constraints alphabetically. [#433](https://github.com/fourmolu/fourmolu/pull/433)
 
-* Add new `sort-derived-classes` option to sort classes in deriving clauses ([#434](https://github.com/fourmolu/fourmolu/pull/434))
+* Add new `sort-derived-classes` option to sort classes in deriving clauses. [#434](https://github.com/fourmolu/fourmolu/pull/434)
 
-* Add new `sort-derived-clauses` option to sort classes deriving clauses ([#434](https://github.com/fourmolu/fourmolu/pull/434))
+* Add new `sort-derived-clauses` option to sort classes deriving clauses. [#434](https://github.com/fourmolu/fourmolu/pull/434)
 
-* Add new `trailing-section-operators` option to disable trailing "section" operators (those that are `infixr 0`, such as `$`) ([#444](https://github.com/fourmolu/fourmolu/pull/444))
+* Add new `trailing-section-operators` option to disable trailing "section" operators (those that are `infixr 0`, such as `$`). [#444](https://github.com/fourmolu/fourmolu/pull/444)
 
-* Fix issue where `single-constraint-parens: never` would drop parentheses around implicit parameters ([#446](https://github.com/fourmolu/fourmolu/issues/446))
+* Fix issue where `single-constraint-parens: never` would drop parentheses around implicit parameters. [#446](https://github.com/fourmolu/fourmolu/issues/446)
 
-* Fix indentation for parenthesized expressions that start off the indentation column ([#428](https://github.com/fourmolu/fourmolu/issues/428))
+* Fix indentation for parenthesized expressions that start off the indentation column. [#428](https://github.com/fourmolu/fourmolu/issues/428)
 
-* Allow multiline comments in indented contexts ([#65](https://github.com/fourmolu/fourmolu/issues/65))
+* Allow multiline comments in indented contexts. [#65](https://github.com/fourmolu/fourmolu/issues/65)
 
 
 ## Fourmolu 0.16.2.0
@@ -301,7 +301,7 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.16.0.0
 
-* Allow specifying path to configuration file with `--config` ([#396](https://github.com/fourmolu/fourmolu/issues/396))
+* Allow specifying path to configuration file with `--config`. [#396](https://github.com/fourmolu/fourmolu/issues/396)
 
 ### Upstream changes:
 
@@ -321,9 +321,9 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.15.0.0
 
-* Add `single-deriving-parens` configuration option to determine if `deriving` clauses of a single type should be parenthesized ([#386](https://github.com/fourmolu/fourmolu/pull/386))
+* Add `single-deriving-parens` configuration option to determine if `deriving` clauses of a single type should be parenthesized. [#386](https://github.com/fourmolu/fourmolu/pull/386)
 
-* Fix the order in which the configurations are applied ([#390](https://github.com/fourmolu/fourmolu/issues/390))
+* Fix the order in which the configurations are applied. [#390](https://github.com/fourmolu/fourmolu/issues/390)
 
 ### Upstream changes:
 
@@ -345,11 +345,11 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.14.1.0
 
-* Fix `single-constraint-parens: never` for nested quantified constraints ([#374](https://github.com/fourmolu/fourmolu/issues/374))
+* Fix `single-constraint-parens: never` for nested quantified constraints. [#374](https://github.com/fourmolu/fourmolu/issues/374)
 
-* Fix `column-limit` with `BlockArguments` ([#377](https://github.com/fourmolu/fourmolu/issues/377))
+* Fix `column-limit` with `BlockArguments`. [#377](https://github.com/fourmolu/fourmolu/issues/377)
 
-* Fixed an issue where re-exporting a module with Haddock comments + `import-exports=leading` was indented too far ([#381](https://github.com/fourmolu/fourmolu/issues/381))
+* Fixed an issue where re-exporting a module with Haddock comments + `import-exports=leading` was indented too far. [#381](https://github.com/fourmolu/fourmolu/issues/381)
 
 ### Upstream changes:
 
@@ -365,9 +365,9 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.14.0.0
 
-* Provide `resolvePrinterOpts` instead of `fillMissingPrinterOpts`
+* Provide `resolvePrinterOpts` instead of `fillMissingPrinterOpts`.
 
-* Format configuration better in `--debug` output
+* Format configuration better in `--debug` output.
 
 ### Upstream changes:
 
@@ -387,9 +387,9 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.13.1.0
 
-* Fix `single-constraint-parens: never` with `QuantifiedConstraints` ([#340](https://github.com/fourmolu/fourmolu/issues/340))
-* Fix issue with single documented export + `import-export-style: leading` ([#341](https://github.com/fourmolu/fourmolu/issues/341))
-* Fix reexports configuration not allowing repeated modules ([#336](https://github.com/fourmolu/fourmolu/issues/336))
+* Fix `single-constraint-parens: never` with `QuantifiedConstraints`. [#340](https://github.com/fourmolu/fourmolu/issues/340)
+* Fix issue with single documented export + `import-export-style: leading`. [#341](https://github.com/fourmolu/fourmolu/issues/341)
+* Fix reexports configuration not allowing repeated modules. [#336](https://github.com/fourmolu/fourmolu/issues/336)
 
 ## Fourmolu 0.13.0.0
 
@@ -450,15 +450,15 @@ Now installable with GHCup! See README for details.
 ## Fourmolu 0.12.0.0
 
 * Add `single-constraint-parens` option for controlling parenthesis around constraints in type
-  signatures. See [issue 288](https://github.com/fourmolu/fourmolu/pull/304)
+  signatures. [#304](https://github.com/fourmolu/fourmolu/pull/304)
 
 * Add `column-limit` option to try to insert line breaks when lines exceed a certain length.
   May break idempotence in some particularly painful cases.
-  See [issue 71](https://github.com/fourmolu/fourmolu/pull/305)
+  [#305](https://github.com/fourmolu/fourmolu/pull/305)
 
 * Add a new CLI flag `--print-defaults` which makes fourmolu print default options to stdout.
   This can be used to generate default config which can be further tweaked by user `fourmolu --print-defaults > fourmolu.yaml`.
-  See [issue 307](https://github.com/fourmolu/fourmolu/pull/308)
+  [#308](https://github.com/fourmolu/fourmolu/pull/308)
 
 ### Upstream changes:
 
@@ -494,8 +494,7 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.11.0.0
 
-* Added the `no-space` value for the `in-style` option. See [issue
-  291](https://github.com/fourmolu/fourmolu/291)
+* Added the `no-space` value for the `in-style` option. [#291](https://github.com/fourmolu/fourmolu/issues/291)
 
 ### Upstream changes:
 
@@ -537,24 +536,24 @@ Now installable with GHCup! See README for details.
 
 ## Fourmolu 0.10.1.0
 
-* Fix bug where using `{-` in a single-line comment would wrongfully escape it ([#265](https://github.com/fourmolu/fourmolu/issues/265))
-* Fix idempotence bug with indented multiline comments ([#273](https://github.com/fourmolu/fourmolu/issues/273))
+* Fix bug where using `{-` in a single-line comment would wrongfully escape it. [#265](https://github.com/fourmolu/fourmolu/issues/265)
+* Fix idempotence bug with indented multiline comments. [#273](https://github.com/fourmolu/fourmolu/issues/273)
 
 ## Fourmolu 0.10.0.0
 
 New options:
 
-* New `leading-args` option to `function-arrows` configuration that allows leading arrows only for function arguments ([#233](https://github.com/fourmolu/fourmolu/issues/233))
-* Add `haddock-style-module` option ([#135](https://github.com/fourmolu/fourmolu/pull/135))
+* New `leading-args` option to `function-arrows` configuration that allows leading arrows only for function arguments. [#233](https://github.com/fourmolu/fourmolu/issues/233)
+* Add `haddock-style-module` option. [#135](https://github.com/fourmolu/fourmolu/pull/135)
 
 Improvements of existing options:
 
-* Add unicode formatting for quasiquotes and arrow brackets ([#261](https://github.com/fourmolu/fourmolu/pull/261))
+* Add unicode formatting for quasiquotes and arrow brackets. [#261](https://github.com/fourmolu/fourmolu/pull/261)
 
 Bug fixes:
 
 * Fix bug with `let-style` changing single-line let-in blocks in `do` blocks to multiline.
-* Don't consider the first space after `--` part of the comment ([#255](https://github.com/fourmolu/fourmolu/pull/255))
+* Don't consider the first space after `--` part of the comment. [#255](https://github.com/fourmolu/fourmolu/pull/255)
 
 ### Upstream changes:
 
@@ -591,30 +590,30 @@ Bug fixes:
 
 New configuration options:
 
-* Add `let-style` and `in-style` configuration options ([#229](https://github.com/fourmolu/fourmolu/pull/229)). The default is set to `let-style: auto` and `in-style: right-align`, which should not reformat already formatted files _(with some exceptions depending on comment placement)_, but allows users to format with `newline` without additional configuration.
-* Add `unicode` configuration ([#206](https://github.com/fourmolu/fourmolu/pull/206))
+* Add `let-style` and `in-style` configuration options. The default is set to `let-style: auto` and `in-style: right-align`, which should not reformat already formatted files _(with some exceptions depending on comment placement)_, but allows users to format with `newline` without additional configuration. [#229](https://github.com/fourmolu/fourmolu/pull/229)
+* Add `unicode` configuration. [#206](https://github.com/fourmolu/fourmolu/pull/206)
 
 Bug fixes:
 
-* Fix some edge cases with function arrows ([#247](https://github.com/fourmolu/fourmolu/pull/247))
-* Fix formatting of module header + export lists when `WARNING` or `DEPRECATED` pragma is present ([#244](https://github.com/fourmolu/fourmolu/pull/244))
-* Fixed a bug where an extra space was inserted before promoted types (e.g. `foo @'True`) ([#211](https://github.com/fourmolu/fourmolu/pull/211))
-* When `--respectful` is enabled, a `where` keyword on the line after the export list will not be moved up to the end of the previous line. ([#167](https://github.com/fourmolu/fourmolu/issues/167))
+* Fix some edge cases with function arrows. [#247](https://github.com/fourmolu/fourmolu/pull/247)
+* Fix formatting of module header + export lists when `WARNING` or `DEPRECATED` pragma is present. [#244](https://github.com/fourmolu/fourmolu/pull/244)
+* Fixed a bug where an extra space was inserted before promoted types (e.g. `foo @'True`). [#211](https://github.com/fourmolu/fourmolu/pull/211)
+* When `--respectful` is enabled, a `where` keyword on the line after the export list will not be moved up to the end of the previous line. [#167](https://github.com/fourmolu/fourmolu/issues/167)
 
 ## Fourmolu 0.8.2.0
 
-* Add `multi-line-compact` option to `haddock-style` that will output `{-|` for multiline haddocks instead of `{- |` ([#130](https://github.com/fourmolu/fourmolu/pull/130))
-* Add `function-arrows` configuration option to style arrow placement in type signatures ([#209](https://github.com/fourmolu/fourmolu/pull/209))
+* Add `multi-line-compact` option to `haddock-style` that will output `{-|` for multiline haddocks instead of `{- |`. [#130](https://github.com/fourmolu/fourmolu/pull/130)
+* Add `function-arrows` configuration option to style arrow placement in type signatures. [#209](https://github.com/fourmolu/fourmolu/pull/209)
 
 ## Fourmolu 0.8.1.0
 
-* Add `emptyConfig` ([#221](https://github.com/fourmolu/fourmolu/pull/221))
-* Fixed CLI options not overriding config file options, broken in 0.7.0.0 ([#225](https://github.com/fourmolu/fourmolu/pull/225))
+* Add `emptyConfig`. [#221](https://github.com/fourmolu/fourmolu/pull/221)
+* Fixed CLI options not overriding config file options, broken in 0.7.0.0. [#225](https://github.com/fourmolu/fourmolu/pull/225)
 
 ## Fourmolu 0.8.0.0
 
-* Consolidate `import-export-comma-style` and `diff-friendly-import-export` into a new option `import-export-style` ([#201](https://github.com/fourmolu/fourmolu/pull/207))
-* Accept folders as input ([#213](https://github.com/fourmolu/fourmolu/issues/213))
+* Consolidate `import-export-comma-style` and `diff-friendly-import-export` into a new option `import-export-style`. [#207](https://github.com/fourmolu/fourmolu/pull/207)
+* Accept folders as input. [#213](https://github.com/fourmolu/fourmolu/issues/213)
 
 ### Upstream changes:
 
@@ -639,14 +638,14 @@ Bug fixes:
 
 ## Fourmolu 0.7.0.1
 
-* Fix bad copy/paste where parsing errors for `haddock-style` would mention `CommaStyle`
-* Include relevant test files in sdist bundle
+* Fix bad copy/paste where parsing errors for `haddock-style` would mention `CommaStyle`.
+* Include relevant test files in sdist bundle.
 
 ## Fourmolu 0.7.0.0
 
-* Add `--quiet` flag to make the output quieter
-* Removed `--cabal-default-extensions` flag; the behavior is now enabled by default
-* Add `fixities` configuration to `fourmolu.yaml`
+* Add `--quiet` flag to make the output quieter.
+* Removed `--cabal-default-extensions` flag; the behavior is now enabled by default.
+* Add `fixities` configuration to `fourmolu.yaml`.
   * See the notes in the Ormolu changelog below, except instead of providing fixity information in a `.ormolu` file, it should be in a `fixities` config option in `fourmolu.yaml`, e.g.
 
   ```yaml
@@ -654,8 +653,8 @@ Bug fixes:
     - 'infixr 8 .='
     - 'infixr 5 #'
   ```
-* Fixed issue with `import-export-comma-style` for multiline import/export elements ([#187](https://github.com/fourmolu/fourmolu/pull/187))
-* Multiline haddock comments with consecutive empty newlines will no longer report an "AST differs" error ([#172](https://github.com/fourmolu/fourmolu/issues/172))
+* Fixed issue with `import-export-comma-style` for multiline import/export elements. [#187](https://github.com/fourmolu/fourmolu/pull/187)
+* Multiline haddock comments with consecutive empty newlines will no longer report an "AST differs" error. [#172](https://github.com/fourmolu/fourmolu/issues/172)
 
 ### Upstream changes:
 
@@ -718,15 +717,15 @@ Bug fixes:
 
 ## Fourmolu 0.6.0.0
 
-* Fixed regression in 0.5.0.0 with multiline tuples ([#162](https://github.com/fourmolu/fourmolu/pull/162))
-* Fixed regression in 0.5.0.0 with multiline record types ([#160](https://github.com/fourmolu/fourmolu/pull/160))
-* Fixed regression in 0.5.0.0 with indentation after a list comprehension ([#149](https://github.com/fourmolu/fourmolu/pull/149))
-* Add `import-export-comma-style` configuration to allow leading commas in module import/export lists
+* Fixed regression in 0.5.0.0 with multiline tuples. [#162](https://github.com/fourmolu/fourmolu/pull/162)
+* Fixed regression in 0.5.0.0 with multiline record types. [#160](https://github.com/fourmolu/fourmolu/pull/160)
+* Fixed regression in 0.5.0.0 with indentation after a list comprehension. [#149](https://github.com/fourmolu/fourmolu/pull/149)
+* Add `import-export-comma-style` configuration to allow leading commas in module import/export lists.
 
 ## Fourmolu 0.5.0.0
 
-* Fixed issue with leading commas in guards ([#123](https://github.com/fourmolu/fourmolu/pull/123))
-* Use trailing haddocks for record fields when using leading commas ([#124](https://github.com/fourmolu/fourmolu/pull/124))
+* Fixed issue with leading commas in guards. [#123](https://github.com/fourmolu/fourmolu/pull/123)
+* Use trailing haddocks for record fields when using leading commas. [#124](https://github.com/fourmolu/fourmolu/pull/124)
 
 ### Upstream changes:
 
@@ -782,9 +781,9 @@ Bug fixes:
 
 ## Fourmolu 0.4.0.0
 
-* Write "Loaded config from" message to `stderr` instead of `stdout` ([#42](https://github.com/fourmolu/fourmolu/pull/42))
-* Fixed issue with multiline haddocks in indented contexts ([#64](https://github.com/fourmolu/fourmolu/pull/64))
-* Avoid renaming magic comments ([#90](https://github.com/fourmolu/fourmolu/pull/90))
+* Write "Loaded config from" message to `stderr` instead of `stdout`. [#42](https://github.com/fourmolu/fourmolu/pull/42)
+* Fixed issue with multiline haddocks in indented contexts. [#64](https://github.com/fourmolu/fourmolu/pull/64)
+* Avoid renaming magic comments. [#90](https://github.com/fourmolu/fourmolu/pull/90)
 
 ### Upstream changes:
 
