@@ -287,7 +287,8 @@ p_hsDerivingClause HsDerivingClause {..} = multiLineIfDocumented deriv_clause_ty
             | otherwise -> located sigTy p_hsSigType
           DctMulti NoExtField sigTys
             | [sigTy] <- sigTys,
-              DerivingNever <- singleDerivingParens ->
+              DerivingNever <- singleDerivingParens,
+              isSingleIdentifier sigTy ->
                 located sigTy p_hsSigType
             | otherwise -> do
                 sortDerivedClasses <- getPrinterOpt poSortDerivedClasses
@@ -297,6 +298,11 @@ p_hsDerivingClause HsDerivingClause {..} = multiLineIfDocumented deriv_clause_ty
                     commaDel
                     (sitcc . located' p_hsSigType)
                     (sort sigTys)
+      -- A class applied to arguments, as in @deriving (MonadState Int)@, is a
+      -- syntax error without the parentheses.
+      isSingleIdentifier = \case
+        L _ HsSig {sig_body = L _ HsTyVar {}} -> True
+        _ -> False
   space
   case deriv_clause_strategy of
     Nothing -> do

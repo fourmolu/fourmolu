@@ -8,3 +8,6 @@ data Bar = Bar
 
 data Bat = Bat
     deriving stock (Show)
+
+newtype Baz a = Baz (State Int a)
+    deriving newtype (MonadState Int)
