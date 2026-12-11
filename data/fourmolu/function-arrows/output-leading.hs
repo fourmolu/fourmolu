@@ -1,5 +1,6 @@
 {-# LANGUAGE InstanceSigs #-}
 {-# LANGUAGE LinearTypes #-}
+{-# LANGUAGE RequiredTypeArguments #-}
 
 module Main where
 
@@ -138,3 +139,7 @@ foo
     :: forall x
      . Int
     %Many -> Bool
+visibleForall
+    :: forall a
+    -> a
+    -> Bool

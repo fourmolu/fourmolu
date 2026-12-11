@@ -399,7 +399,10 @@ p_forallBndrsStart p tyvars = do
 p_forallBndrsEnd :: Choice "extraSpace" -> ForAllVisibility -> R ()
 p_forallBndrsEnd extraSpace = \case
   ForAllInvis -> txt dot >> space
-  ForAllVis -> space >> token'rarrow
+  ForAllVis ->
+    -- With leading arrows, the arrow starts the next line, so it goes before
+    -- the space, like the arrows between arguments
+    if Choice.isTrue extraSpace then token'rarrow >> space else space >> token'rarrow
   where
     dot = if Choice.isTrue extraSpace then " ." else "."
 
