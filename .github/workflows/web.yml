@@ -31,7 +31,7 @@ jobs:
         name: Install wasm32-wasi-ghc
         run: |
           cd "$(mktemp -d)"
-          curl -L https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta/-/archive/${GHC_WASM_META_TAG}/ghc-wasm-meta-${GHC_WASM_META_TAG}.tar.gz \
+          curl -fL https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta/-/archive/${GHC_WASM_META_TAG}/ghc-wasm-meta-${GHC_WASM_META_TAG}.tar.gz \
             | tar xz --strip-components=1
           FLAVOUR=${GHC_VERSION} ./setup.sh
           ~/.ghc-wasm/add_to_github_path.sh
