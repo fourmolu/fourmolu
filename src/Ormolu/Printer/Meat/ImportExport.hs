@@ -29,7 +29,7 @@ import Ormolu.Utils (RelativePos (..), attachRelativePos)
 p_hsmodExports :: [LIE GhcPs] -> R ()
 p_hsmodExports xs =
   enterMultilineLayoutIfContainsDocEntries xs $
-    parens' False $ do
+    parens' False (null xs) $ do
       layout <- getLayout
       sep
         breakpoint
@@ -86,7 +86,7 @@ p_hsmodImport ImportDecl {..} = do
           Exactly -> pure ()
           EverythingBut -> txt "hiding"
         breakIfNotDiffFriendly
-        parens' True $ do
+        parens' True False $ do
           layout <- getLayout
           when (null xs) $ locatedEmpty (locA listLoc)
           sep
@@ -125,7 +125,7 @@ p_lie encLayout isAllPrevDoc relativePos = \case
       inci $ do
         let names :: [R ()]
             names = located' p_ieWrappedName <$> xs
-        parens' False . sep commaDelImportExport sitcc $
+        parens' False False . sep commaDelImportExport sitcc $
           case w of
             NoIEWildcard -> names
             IEWildcard n ->
@@ -226,13 +226,17 @@ withAllPrevDoc xs = zipWith go (inits xs) xs
       _ -> False
 
 -- | Surround given entity by parentheses @(@ and @)@.
-parens' :: Bool -> R () -> R ()
-parens' topLevelImport m =
+--
+-- With @isEmpty@, the diff-friendly style leaves out the body, since its
+-- multiline form ends with a newline of its own that would put a blank line
+-- between the parentheses.
+parens' :: Bool -> Bool -> R () -> R ()
+parens' topLevelImport isEmpty m =
   getPrinterOpt poImportExportStyle >>= \case
     ImportExportDiffFriendly -> do
       txt "("
       breakpoint'
-      sitcc body
+      unless isEmpty (sitcc body)
       vlayout (txt ")") (inciByFrac (-1) trailingParen)
     _ -> sitcc $ do
       txt "("
