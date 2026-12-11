@@ -150,6 +150,16 @@ allOptions =
         cliOverrides = emptyOverrides
       },
     Option
+      { name = "newlines-within-class",
+        fieldName = Just "poNewlinesWithinClass",
+        description = "Number of newlines between declarations in class and instance bodies",
+        type_ = "NewlinesWithinClass",
+        default_ = HsExpr "NewlinesWithinClassInherit",
+        ormolu = HsExpr "NewlinesWithinClassInherit",
+        sinceVersion = Nothing,
+        cliOverrides = emptyOverrides {cliDefault = Just "same as 'newlines-between-decls'"}
+      },
+    Option
       { name = "haddock-style",
         fieldName = Just "poHaddockStyle",
         description = "How to print Haddock comments",
@@ -533,6 +543,54 @@ allFieldTypes =
               "      Left . unlines $",
               "        [ \"unknown value: \" <> show s,",
               "          \"Valid values are: \\\"none\\\", or an integer\"",
+              "        ]"
+            ]
+      },
+    FieldTypeADT
+      { fieldTypeName = "NewlinesWithinClass",
+        adtConstructors =
+          [ "NewlinesWithinClassInherit",
+            "NewlinesWithinClass Int"
+          ],
+        adtSchema =
+          ADTSchema
+            { adtOptions =
+                [ ADTOptionLiteral "null",
+                  ADTOptionDescription "Any integer"
+                ],
+              adtInputType =
+                ADTSchemaInputText
+                  [ ADTSchemaInputParserNull,
+                    ADTSchemaInputParserNumber
+                  ]
+            },
+        adtRender = [("NewlinesWithinClassInherit", "null")],
+        adtParseJSON =
+          unlines
+            [ "\\case",
+              "   Aeson.Null ->",
+              "     pure NewlinesWithinClassInherit",
+              "   Aeson.Number x",
+              "     | Right x' <- (floatingOrInteger x :: Either Double Int) ->",
+              "         pure $ NewlinesWithinClass x'",
+              "   s ->",
+              "     fail . unlines $",
+              "       [ \"unknown value: \" <> show s,",
+              "         \"Valid values are: null, or an integer\"",
+              "       ]"
+            ],
+        adtParsePrinterOptType =
+          unlines
+            [ "\\s ->",
+              "  case s of",
+              "    \"\" -> Right NewlinesWithinClassInherit",
+              "    _",
+              "      | Just someInt <- readMaybe s ->",
+              "          Right . NewlinesWithinClass $ someInt",
+              "    _ ->",
+              "      Left . unlines $",
+              "        [ \"unknown value: \" <> show s,",
+              "          \"Valid values are: \\\"\\\", or an integer\"",
               "        ]"
             ]
       },

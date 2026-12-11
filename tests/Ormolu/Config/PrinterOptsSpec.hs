@@ -186,6 +186,24 @@ spec =
           checkIdempotence = True
         },
       TestGroup
+        { label = "newlines-within-class",
+          isMulti = False,
+          testCases =
+            (,)
+              <$> [NewlinesWithinClassInherit, NewlinesWithinClass 0, NewlinesWithinClass 1]
+              <*> [1, 2],
+          updateConfig = \(withinClass, betweenDecls) opts ->
+            opts
+              { poNewlinesWithinClass = pure withinClass,
+                poNewlinesBetweenDecls = pure betweenDecls
+              },
+          showTestCase = \(withinClass, betweenDecls) ->
+            [ "class=" ++ renderNewlinesWithinClass withinClass,
+              "decls=" ++ renderPrinterOpt betweenDecls
+            ],
+          checkIdempotence = True
+        },
+      TestGroup
         { label = "haddock-style",
           isMulti = False,
           testCases = (,) <$> allOptions <*> (PrintStyleInherit : map PrintStyleOverride allOptions),
@@ -430,6 +448,11 @@ renderColumnLimit :: ColumnLimit -> String
 renderColumnLimit = \case
   NoLimit -> "none"
   ColumnLimit x -> show x
+
+renderNewlinesWithinClass :: NewlinesWithinClass -> String
+renderNewlinesWithinClass = \case
+  NewlinesWithinClassInherit -> "inherit"
+  NewlinesWithinClass x -> show x
 
 {--- Helpers ---}
 

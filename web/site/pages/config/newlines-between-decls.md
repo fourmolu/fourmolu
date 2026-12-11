@@ -22,4 +22,5 @@ For more examples, see the [test files](https://github.com/fourmolu/fourmolu/tre
 
 ## See also
 
+* [`newlines-within-class`](/config/newlines-within-class)
 * [`respectful`](/config/respectful)
