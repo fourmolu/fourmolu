@@ -21,6 +21,7 @@ module Ormolu.Config.Gen
   , Unicode (..)
   , SingleConstraintParens (..)
   , ColumnLimit (..)
+  , NewlinesWithinClass (..)
   , SingleDerivingParens (..)
   , ImportGrouping (..)
   , emptyPrinterOpts
@@ -67,6 +68,8 @@ data PrinterOpts f =
       poRecordBraceSpace :: f Bool
     , -- | Number of spaces between top-level declarations
       poNewlinesBetweenDecls :: f Int
+    , -- | Number of newlines between declarations in class and instance bodies
+      poNewlinesWithinClass :: f NewlinesWithinClass
     , -- | How to print Haddock comments
       poHaddockStyle :: f HaddockPrintStyle
     , -- | How to print module docstring
@@ -111,6 +114,7 @@ emptyPrinterOpts =
     , poIndentWheres = Nothing
     , poRecordBraceSpace = Nothing
     , poNewlinesBetweenDecls = Nothing
+    , poNewlinesWithinClass = Nothing
     , poHaddockStyle = Nothing
     , poHaddockStyleModule = Nothing
     , poHaddockLocSignature = Nothing
@@ -140,6 +144,7 @@ defaultPrinterOpts =
     , poIndentWheres = pure False
     , poRecordBraceSpace = pure False
     , poNewlinesBetweenDecls = pure 1
+    , poNewlinesWithinClass = pure NewlinesWithinClassInherit
     , poHaddockStyle = pure HaddockMultiLine
     , poHaddockStyleModule = pure PrintStyleInherit
     , poHaddockLocSignature = pure HaddockLocSigAuto
@@ -176,6 +181,7 @@ fillMissingPrinterOpts p1 p2 =
     , poIndentWheres = maybe (poIndentWheres p2) pure (poIndentWheres p1)
     , poRecordBraceSpace = maybe (poRecordBraceSpace p2) pure (poRecordBraceSpace p1)
     , poNewlinesBetweenDecls = maybe (poNewlinesBetweenDecls p2) pure (poNewlinesBetweenDecls p1)
+    , poNewlinesWithinClass = maybe (poNewlinesWithinClass p2) pure (poNewlinesWithinClass p1)
     , poHaddockStyle = maybe (poHaddockStyle p2) pure (poHaddockStyle p1)
     , poHaddockStyleModule = maybe (poHaddockStyleModule p2) pure (poHaddockStyleModule p1)
     , poHaddockLocSignature = maybe (poHaddockLocSignature p2) pure (poHaddockLocSignature p1)
@@ -238,6 +244,10 @@ parsePrinterOptsCLI f =
       "newlines-between-decls"
       "Number of spaces between top-level declarations (default: 1)"
       "INT"
+    <*> f
+      "newlines-within-class"
+      "Number of newlines between declarations in class and instance bodies (default: same as 'newlines-between-decls')"
+      "OPTION"
     <*> f
       "haddock-style"
       "How to print Haddock comments (choices: \"single-line\", \"multi-line\", \"multi-line-compact\", or \"auto\") (default: multi-line)"
@@ -311,6 +321,7 @@ parsePrinterOptsJSON f =
     <*> f "indent-wheres"
     <*> f "record-brace-space"
     <*> f "newlines-between-decls"
+    <*> f "newlines-within-class"
     <*> f "haddock-style"
     <*> f "haddock-style-module"
     <*> f "haddock-location-signature"
@@ -427,6 +438,11 @@ data SingleConstraintParens
 data ColumnLimit
   = NoLimit
   | ColumnLimit Int
+  deriving (Eq, Show)
+
+data NewlinesWithinClass
+  = NewlinesWithinClassInherit
+  | NewlinesWithinClass Int
   deriving (Eq, Show)
 
 data SingleDerivingParens
@@ -748,6 +764,34 @@ instance PrinterOptsFieldType ColumnLimit where
               "Valid values are: \"none\", or an integer"
             ]
 
+instance Aeson.FromJSON NewlinesWithinClass where
+  parseJSON =
+    \case
+       Aeson.Null ->
+         pure NewlinesWithinClassInherit
+       Aeson.Number x
+         | Right x' <- (floatingOrInteger x :: Either Double Int) ->
+             pure $ NewlinesWithinClass x'
+       s ->
+         fail . unlines $
+           [ "unknown value: " <> show s,
+             "Valid values are: null, or an integer"
+           ]
+
+instance PrinterOptsFieldType NewlinesWithinClass where
+  parsePrinterOptType =
+    \s ->
+      case s of
+        "" -> Right NewlinesWithinClassInherit
+        _
+          | Just someInt <- readMaybe s ->
+              Right . NewlinesWithinClass $ someInt
+        _ ->
+          Left . unlines $
+            [ "unknown value: " <> show s,
+              "Valid values are: \"\", or an integer"
+            ]
+
 instance Aeson.FromJSON SingleDerivingParens where
   parseJSON =
     Aeson.withText "SingleDerivingParens" $ \s ->
@@ -835,6 +879,9 @@ defaultPrinterOptsYaml =
     , ""
     , "# Number of spaces between top-level declarations"
     , "newlines-between-decls: 1"
+    , ""
+    , "# Number of newlines between declarations in class and instance bodies"
+    , "newlines-within-class: null"
     , ""
     , "# How to print Haddock comments (choices: single-line, multi-line, multi-line-compact, or auto)"
     , "haddock-style: multi-line"
