@@ -38,3 +38,16 @@ functionSigWithForallAndContext ::
     -}
     -> String
     -- ^ result
+
+data DerivingWithDoc = DerivingWithDoc
+    deriving
+        ( Show
+          -- ^ derived class
+        )
+
+newtype DerivingViaWithDoc = DerivingViaWithDoc Int
+    deriving
+        ( Show
+          -- ^ derived class
+        )
+        via Int
