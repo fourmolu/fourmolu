@@ -190,7 +190,7 @@ spec =
           isMulti = False,
           testCases =
             (,)
-              <$> [NewlinesWithinClassInherit, NewlinesWithinClass 0, NewlinesWithinClass 1]
+              <$> [NewlinesWithinClassInherit, NewlinesWithinClass 1, NewlinesWithinClass 2]
               <*> [1, 2],
           updateConfig = \(withinClass, betweenDecls) opts ->
             opts
