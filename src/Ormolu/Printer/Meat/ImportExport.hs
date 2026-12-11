@@ -1,3 +1,4 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedLabels #-}
 {-# LANGUAGE OverloadedStrings #-}
@@ -13,7 +14,8 @@ module Ormolu.Printer.Meat.ImportExport
 where
 
 import Control.Monad
-import Data.Choice (pattern Without)
+import Data.Choice (Choice, pattern Is, pattern Isn't, pattern Without)
+import Data.Choice qualified as Choice
 import Data.Foldable (for_, traverse_)
 import Data.List (inits)
 import GHC.Hs
@@ -29,7 +31,7 @@ import Ormolu.Utils (RelativePos (..), attachRelativePos)
 p_hsmodExports :: [LIE GhcPs] -> R ()
 p_hsmodExports xs =
   enterMultilineLayoutIfContainsDocEntries xs $
-    parens' False (null xs) $ do
+    parens' (Isn't #topLevelImport) (Choice.fromBool (null xs)) $ do
       layout <- getLayout
       sep
         breakpoint
@@ -86,7 +88,8 @@ p_hsmodImport ImportDecl {..} = do
           Exactly -> pure ()
           EverythingBut -> txt "hiding"
         breakIfNotDiffFriendly
-        parens' True False $ do
+        -- Never empty: the body prints the comments of an empty import list
+        parens' (Is #topLevelImport) (Isn't #empty) $ do
           layout <- getLayout
           when (null xs) $ locatedEmpty (locA listLoc)
           sep
@@ -125,12 +128,14 @@ p_lie encLayout isAllPrevDoc relativePos = \case
       inci $ do
         let names :: [R ()]
             names = located' p_ieWrappedName <$> xs
-        parens' False False . sep commaDelImportExport sitcc $
-          case w of
-            NoIEWildcard -> names
-            IEWildcard n ->
-              let (before, after) = splitAt n names
-               in before ++ [txt ".."] ++ after
+            items :: [R ()]
+            items = case w of
+              NoIEWildcard -> names
+              IEWildcard n ->
+                let (before, after) = splitAt n names
+                 in before ++ [txt ".."] ++ after
+        parens' (Isn't #topLevelImport) (Choice.fromBool (null items)) $
+          sep commaDelImportExport sitcc items
     p_exportDoc exportDoc
   IEModuleContents _ l1 ->
     withComma $
@@ -227,16 +232,16 @@ withAllPrevDoc xs = zipWith go (inits xs) xs
 
 -- | Surround given entity by parentheses @(@ and @)@.
 --
--- With @isEmpty@, the diff-friendly style leaves out the body, since its
+-- For an empty list, the diff-friendly style leaves out the body, since its
 -- multiline form ends with a newline of its own that would put a blank line
 -- between the parentheses.
-parens' :: Bool -> Bool -> R () -> R ()
+parens' :: Choice "topLevelImport" -> Choice "empty" -> R () -> R ()
 parens' topLevelImport isEmpty m =
   getPrinterOpt poImportExportStyle >>= \case
     ImportExportDiffFriendly -> do
       txt "("
       breakpoint'
-      unless isEmpty (sitcc body)
+      unless (Choice.isTrue isEmpty) (sitcc body)
       vlayout (txt ")") (inciByFrac (-1) trailingParen)
     _ -> sitcc $ do
       txt "("
@@ -258,7 +263,7 @@ parens' topLevelImport isEmpty m =
           space
           sitcc m
           newline
-    trailingParen = if topLevelImport then txt " )" else txt ")"
+    trailingParen = if Choice.isTrue topLevelImport then txt " )" else txt ")"
 
 getCommaStyle :: R CommaStyle
 getCommaStyle =
