@@ -283,7 +283,7 @@ p_hsDerivingClause HsDerivingClause {..} = multiLineIfDocumented deriv_clause_ty
   let derivingWhat = located deriv_clause_tys $ \tys ->
         multiLineIfDocumented tys $ case tys of
           DctSingle NoExtField sigTy
-            | DerivingAlways <- singleDerivingParens -> parens N $ located sigTy p_hsSigType
+            | DerivingAlways <- singleDerivingParens -> parens N . sitcc $ located sigTy p_hsSigType
             | otherwise -> located sigTy p_hsSigType
           DctMulti NoExtField sigTys
             | [sigTy] <- sigTys,
