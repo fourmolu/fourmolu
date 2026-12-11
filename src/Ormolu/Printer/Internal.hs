@@ -18,6 +18,7 @@ module Ormolu.Printer.Internal
     space,
     newline,
     declNewline,
+    classDeclNewline,
     multilineCommentNewline,
     newlineLiteral,
     askSourceType,
@@ -362,6 +363,13 @@ space = R . modify $ \sc ->
 
 declNewline :: R ()
 declNewline = newlineRawN =<< getPrinterOpt poNewlinesBetweenDecls
+
+-- | Like 'declNewline', but for declarations in class and instance bodies.
+classDeclNewline :: R ()
+classDeclNewline =
+  getPrinterOpt poNewlinesWithinClass >>= \case
+    NewlinesWithinClassInherit -> declNewline
+    NewlinesWithinClass n -> newlineRawN n
 
 -- | Add a newline in a multiline comment.
 --

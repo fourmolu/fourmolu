@@ -74,13 +74,16 @@ p_hsDecls' grouping style decls = do
       -- ensure we always add blank lines around documented declarations.
       case grouping of
         Disregard ->
-          declNewline : renderGroup curr
+          groupNewline : renderGroup curr
         Respect ->
           if separatedByBlankNE getLocA prev curr
             || isDocumented prev
             || isDocumented curr
-            then declNewline : renderGroup curr
+            then groupNewline : renderGroup curr
             else renderGroup curr
+    groupNewline = case style of
+      Associated -> classDeclNewline
+      Free -> declNewline
 
 -- | Is a declaration group documented?
 isDocumented :: NonEmpty (LHsDecl GhcPs) -> Bool

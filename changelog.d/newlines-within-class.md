@@ -1,0 +1,1 @@
+* Add `newlines-within-class` option to set the number of newlines between declarations in class and instance bodies, defaulting to `newlines-between-decls` ([#566](https://github.com/fourmolu/fourmolu/pull/566))

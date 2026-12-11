@@ -56,6 +56,7 @@ module Ormolu.Config
     IfStyle (..),
     Unicode (..),
     ColumnLimit (..),
+    NewlinesWithinClass (..),
     SingleDerivingParens (..),
     parsePrinterOptsCLI,
     parsePrinterOptType,
