@@ -499,6 +499,18 @@ index fdc4d8a..c6ebf77 100644
  
  pattern TProj :: Term -> Var -> Term
  pattern TProj t x = SProj (STerm t) x
+diff --git a/src/swarm-lang/Swarm/Language/Syntax/Pretty.hs b/src/swarm-lang/Swarm/Language/Syntax/Pretty.hs
+index ecc2905..6e73042 100644
+--- a/src/swarm-lang/Swarm/Language/Syntax/Pretty.hs
++++ b/src/swarm-lang/Swarm/Language/Syntax/Pretty.hs
+@@ -17,7 +17,6 @@
+ --
+ -- Pretty-printing for terms in the Swarm programming language.
+ module Swarm.Language.Syntax.Pretty (
+-
+ ) where
+ 
+ import Control.Lens ((&), (<>~))
 diff --git a/src/swarm-lang/Swarm/Language/Typecheck.hs b/src/swarm-lang/Swarm/Language/Typecheck.hs
 index de5768b..e4e6dc9 100644
 --- a/src/swarm-lang/Swarm/Language/Typecheck.hs
