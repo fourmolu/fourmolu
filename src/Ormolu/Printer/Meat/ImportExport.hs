@@ -88,12 +88,7 @@ p_hsmodImport ImportDecl {..} = do
           Exactly -> pure ()
           EverythingBut -> txt "hiding"
         breakIfNotDiffFriendly
-        -- The body prints the comments of an empty import list, so the list
-        -- only counts as empty when it has no comments either.
-        hasComments <- case locA listLoc of
-          RealSrcSpan region _ | null xs -> not . null <$> getCommentsAnchoredWithin region
-          _ -> pure False
-        parens' (Is #topLevelImport) (Choice.fromBool (null xs && not hasComments)) $ do
+        parens' (Is #topLevelImport) (Choice.fromBool (null xs)) $ do
           layout <- getLayout
           when (null xs) $ locatedEmpty (locA listLoc)
           sep
