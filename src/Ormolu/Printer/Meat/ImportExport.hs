@@ -88,8 +88,12 @@ p_hsmodImport ImportDecl {..} = do
           Exactly -> pure ()
           EverythingBut -> txt "hiding"
         breakIfNotDiffFriendly
-        -- Never empty: the body prints the comments of an empty import list
-        parens' (Is #topLevelImport) (Isn't #empty) $ do
+        -- The body prints the comments of an empty import list, so the list
+        -- only counts as empty when it has no comments either.
+        hasComments <- case locA listLoc of
+          RealSrcSpan region _ | null xs -> not . null <$> getCommentsAnchoredWithin region
+          _ -> pure False
+        parens' (Is #topLevelImport) (Choice.fromBool (null xs && not hasComments)) $ do
           layout <- getLayout
           when (null xs) $ locatedEmpty (locA listLoc)
           sep
@@ -232,9 +236,9 @@ withAllPrevDoc xs = zipWith go (inits xs) xs
 
 -- | Surround given entity by parentheses @(@ and @)@.
 --
--- For an empty list, the diff-friendly style leaves out the body, since its
--- multiline form ends with a newline of its own that would put a blank line
--- between the parentheses.
+-- For an empty list, the diff-friendly style leaves out the body. Even when
+-- the given entity prints nothing, the multiline body still adds a newline
+-- after it, which would put a blank line between the parentheses.
 parens' :: Choice "topLevelImport" -> Choice "empty" -> R () -> R ()
 parens' topLevelImport isEmpty m =
   getPrinterOpt poImportExportStyle >>= \case
