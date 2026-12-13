@@ -27,5 +27,9 @@ Indented
 Hanging
 { "if-style": "hanging" }
 ```
+```fourmolu-example-tab
+Hanging (flat)
+{ "if-style": "hanging-flat" }
+```
 
 For more examples, see the [test files](https://github.com/fourmolu/fourmolu/tree/main/data/fourmolu/if-style).

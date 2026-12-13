@@ -392,7 +392,11 @@ p_hsCmd' isApp s = \case
   HsCmdCase _ e mgroup ->
     p_case isApp s cmdPlacement p_hsCmd e mgroup
   HsCmdIf anns _ if' then' else' ->
-    p_if cmdPlacement p_hsCmd anns if' then' else'
+    p_if cmdPlacement p_hsCmd isCmdIf anns if' then' else'
+    where
+      isCmdIf = \case
+        HsCmdIf {} -> True
+        _ -> False
   HsCmdLet (letToken, _) localBinds c ->
     p_let (s == S) p_hsCmd letToken localBinds c
   HsCmdDo _ es -> do
@@ -763,7 +767,11 @@ p_hsExpr' isApp s = \case
   HsCase _ e mgroup ->
     p_case isApp s exprPlacement p_hsExpr e mgroup
   HsIf anns if' then' else' ->
-    p_if exprPlacement p_hsExpr anns if' then' else'
+    p_if exprPlacement p_hsExpr isExprIf anns if' then' else'
+    where
+      isExprIf = \case
+        HsIf {} -> True
+        _ -> False
   HsMultiIf _ guards -> do
     txt "if"
     breakpoint
@@ -1122,6 +1130,8 @@ p_if ::
   (body -> Placement) ->
   -- | Render
   (body -> R ()) ->
+  -- | Whether the body is itself an @if@ expression
+  (body -> Bool) ->
   -- | Annotations
   AnnsIf ->
   -- | If
@@ -1131,7 +1141,7 @@ p_if ::
   -- | Else
   LocatedA body ->
   R ()
-p_if placer render anns if' then' else' = do
+p_if placer render isIf anns if' then' else' = do
   ifStyle <- getPrinterOpt poIfStyle
 
   txt "if"
@@ -1152,37 +1162,46 @@ p_if placer render anns if' then' else' = do
 
       betweenSpans spanA spanB s = spanA < s && s < spanB
 
-      placeHangingLocated tokenSpan bodyLoc@(L _ body) = do
+      placeHangingLocated customPlacer tokenSpan bodyLoc@(L _ body) = do
         let bodySpan = getLocA bodyLoc
             hasComments = fromMaybe False $ do
               tokenRealSpan <- srcSpanToRealSrcSpan tokenSpan
               bodyRealSpan <- srcSpanToRealSrcSpan bodySpan
               pure $ any (betweenSpans tokenRealSpan bodyRealSpan) commentSpans
-            placement = if hasComments then Normal else placer body
+            placement = if hasComments then Normal else customPlacer body
         switchLayout [tokenSpan, bodySpan] $
           placeHanging placement (located bodyLoc render)
 
-      placeBranch tokenSpan body =
+      placeBranch isElse tokenSpan body =
         case ifStyle of
-          IfHanging
+          IfIndented ->
+            placeHangingLocated placer tokenSpan body
+          IfHanging ->
+            if isOneLineSpan (getLocA body)
+              then placeHanging Normal (located body render)
+              else placeHangingLocated placer tokenSpan body
+          IfHangingFlat
+            | isElse && isIf (unLoc body) ->
+                placeHangingLocated (const Hanging) tokenSpan body
             | isOneLineSpan (getLocA body) ->
                 placeHanging Normal (located body render)
-          _ ->
-            placeHangingLocated tokenSpan body
+            | otherwise ->
+                placeHangingLocated placer tokenSpan body
 
       hangIf m =
         case ifStyle of
           IfIndented -> breakpoint >> inci m
           IfHanging -> switchLayout [getLocA if'] breakpoint >> m
+          IfHangingFlat -> switchLayout [getLocA if'] breakpoint >> m
 
   hangIf $ do
     locatedToken thenSpan "then"
     space
-    placeBranch thenSpan then'
+    placeBranch False thenSpan then'
     breakpoint
     locatedToken elseSpan "else"
     space
-    placeBranch elseSpan else'
+    placeBranch True elseSpan else'
 
 p_let ::
   -- | True if in do-block

@@ -479,7 +479,8 @@ allFieldTypes =
       { fieldTypeName = "IfStyle",
         enumOptions =
           [ ("IfIndented", "indented"),
-            ("IfHanging", "hanging")
+            ("IfHanging", "hanging"),
+            ("IfHangingFlat", "hanging-flat")
           ]
       },
     FieldTypeEnum
