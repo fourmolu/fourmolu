@@ -230,13 +230,17 @@ withAllPrevDoc xs = zipWith go (inits xs) xs
       L _ IEDocNamed {} -> True
       _ -> False
 
--- | Break before the closing parenthesis in multiline lists. For an empty
--- list, only the diff-friendly style already breaks after the opening one.
+-- | Diff-friendly lists already break after '(', so only break before ')'
+-- if there is a final item.
 breakpointEnd :: [R ()] -> [R ()]
 breakpointEnd = \case
-  [] -> [vlayout (pure ()) breakIfNotDiffFriendly]
-  [x] -> [x >> breakpoint']
+  [] -> []
+  [x] -> [x >> breakIfDiffFriendly]
   x : xs -> x : breakpointEnd xs
+  where
+    breakIfDiffFriendly = do
+      style <- getPrinterOpt poImportExportStyle
+      when (style == ImportExportDiffFriendly) breakpoint'
 
 -- | Surround an import or export list with parentheses.
 parensIE :: Choice "topLevelImport" -> R () -> R ()
@@ -250,6 +254,7 @@ parensIE topLevelImport m =
     _ -> sitcc $ do
       txt "("
       body
+      breakpoint'
       txt ")"
   where
     body = vlayout singleLine multiLine
