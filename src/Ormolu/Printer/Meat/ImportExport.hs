@@ -33,9 +33,9 @@ p_hsmodExports xs =
   enterMultilineLayoutIfContainsDocEntries xs $
     parensIE (Isn't #topLevelImport) $ do
       layout <- getLayout
-      sep breakpoint sitcc . breakpointEnd $
-        [ located (addDocSrcSpan l) (p_lie layout isAllPrevDoc p)
-          | (isAllPrevDoc, p, l) <- withAllPrevDoc (attachRelativePos xs)
+      sep breakpoint id . breakpointEnd $
+        [ sitcc (located (addDocSrcSpan l) (p_lie layout isAllPrevDoc p))
+        | (isAllPrevDoc, p, l) <- withAllPrevDoc (attachRelativePos xs)
         ]
   where
     -- In order to correctly set the layout when a doc comment is present.
@@ -90,10 +90,13 @@ p_hsmodImport ImportDecl {..} = do
         breakIfNotDiffFriendly
         parensIE (Is #topLevelImport) $ do
           layout <- getLayout
-          when (null xs) $ locatedEmpty (locA listLoc)
-          sep breakpoint sitcc . breakpointEnd $
-            [ located l (p_lie layout False p)
-              | (p, l) <- attachRelativePos xs
+          -- In diff-friendly style the break after '(' already handles comments.
+          when (null xs) $ do
+            style <- getPrinterOpt poImportExportStyle
+            unless (style == ImportExportDiffFriendly) $ locatedEmpty (locA listLoc)
+          sep breakpoint id . breakpointEnd $
+            [ sitcc (located l (p_lie layout False p))
+            | (p, l) <- attachRelativePos xs
             ]
 
 p_declLevel :: ImportDeclLevel -> R ()
