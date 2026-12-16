@@ -1174,25 +1174,18 @@ p_if placer render isIf anns if' then' else' = do
 
       placeBranch isElse tokenSpan body =
         case ifStyle of
-          IfIndented ->
-            placeHangingLocated placer tokenSpan body
-          IfHanging ->
-            if isOneLineSpan (getLocA body)
-              then placeHanging Normal (located body render)
-              else placeHangingLocated placer tokenSpan body
-          IfHangingFlat
+          IfHanging
             | isElse && isIf (unLoc body) ->
                 placeHangingLocated (const Hanging) tokenSpan body
             | isOneLineSpan (getLocA body) ->
                 placeHanging Normal (located body render)
-            | otherwise ->
-                placeHangingLocated placer tokenSpan body
+          _ ->
+            placeHangingLocated placer tokenSpan body
 
       hangIf m =
         case ifStyle of
           IfIndented -> breakpoint >> inci m
           IfHanging -> switchLayout [getLocA if'] breakpoint >> m
-          IfHangingFlat -> switchLayout [getLocA if'] breakpoint >> m
 
   hangIf $ do
     locatedToken thenSpan "then"

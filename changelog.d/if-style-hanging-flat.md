@@ -1,1 +1,1 @@
-* Add `hanging-flat` value for the `if-style` option to keep chained `else if` expressions flat ([#569](https://github.com/fourmolu/fourmolu/pull/569))
+* Keep chained `else if` expressions flat with `if-style: hanging` ([#569](https://github.com/fourmolu/fourmolu/pull/569))

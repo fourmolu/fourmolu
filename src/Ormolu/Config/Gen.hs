@@ -270,7 +270,7 @@ parsePrinterOptsCLI f =
       "OPTION"
     <*> f
       "if-style"
-      "Styling of if-statements (choices: \"indented\", \"hanging\", or \"hanging-flat\") (default: indented)"
+      "Styling of if-statements (choices: \"indented\" or \"hanging\") (default: indented)"
       "OPTION"
     <*> f
       "single-constraint-parens"
@@ -421,7 +421,6 @@ data InStyle
 data IfStyle
   = IfIndented
   | IfHanging
-  | IfHangingFlat
   deriving (Eq, Show, Enum, Bounded)
 
 data Unicode
@@ -678,18 +677,16 @@ instance PrinterOptsFieldType IfStyle where
     case s of
       "indented" -> Right IfIndented
       "hanging" -> Right IfHanging
-      "hanging-flat" -> Right IfHangingFlat
       _ ->
         Left . unlines $
           [ "unknown value: " <> show s
-          , "Valid values are: \"indented\", \"hanging\", or \"hanging-flat\""
+          , "Valid values are: \"indented\" or \"hanging\""
           ]
 
 instance RenderPrinterOpt IfStyle where
   renderPrinterOpt = \case
     IfIndented -> "indented"
     IfHanging -> "hanging"
-    IfHangingFlat -> "hanging-flat"
 
 instance Aeson.FromJSON Unicode where
   parseJSON =
@@ -901,7 +898,7 @@ defaultPrinterOptsYaml =
     , "# How to align the 'in' keyword with respect to the 'let' keyword (choices: left-align, right-align, or no-space)"
     , "in-style: right-align"
     , ""
-    , "# Styling of if-statements (choices: indented, hanging, or hanging-flat)"
+    , "# Styling of if-statements (choices: indented or hanging)"
     , "if-style: indented"
     , ""
     , "# Whether to put parentheses around a single constraint (choices: auto, always, or never)"
