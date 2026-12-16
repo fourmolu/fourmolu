@@ -261,8 +261,7 @@ parensIE topLevelImport m =
     singleLine = m
     multiLine = do
       space
-      commaStyle <- getCommaStyle
-      case commaStyle of
+      getCommaStyle >>= \case
         -- On leading commas, list elements are inline with the enclosing parentheses
         Leading -> m
         -- On trailing commas, list elements are indented
