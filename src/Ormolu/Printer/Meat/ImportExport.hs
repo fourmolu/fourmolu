@@ -31,12 +31,12 @@ import Ormolu.Utils (RelativePos (..), attachRelativePos)
 p_hsmodExports :: [LIE GhcPs] -> R ()
 p_hsmodExports xs =
   enterMultilineLayoutIfContainsDocEntries xs $
-    parens' (Isn't #topLevelImport) (Choice.fromBool (null xs)) $ do
+    parensIE (Isn't #topLevelImport) $ do
       layout <- getLayout
-      sep
-        breakpoint
-        (\(isAllPrevDoc, p, l) -> sitcc (located (addDocSrcSpan l) (p_lie layout isAllPrevDoc p)))
-        (withAllPrevDoc $ attachRelativePos xs)
+      sep breakpoint sitcc . breakpointEnd $
+        [ located (addDocSrcSpan l) (p_lie layout isAllPrevDoc p)
+          | (isAllPrevDoc, p, l) <- withAllPrevDoc (attachRelativePos xs)
+        ]
   where
     -- In order to correctly set the layout when a doc comment is present.
     addDocSrcSpan lie@(L l ie) = case ieExportDoc ie of
@@ -88,13 +88,13 @@ p_hsmodImport ImportDecl {..} = do
           Exactly -> pure ()
           EverythingBut -> txt "hiding"
         breakIfNotDiffFriendly
-        parens' (Is #topLevelImport) (Choice.fromBool (null xs)) $ do
+        parensIE (Is #topLevelImport) $ do
           layout <- getLayout
           when (null xs) $ locatedEmpty (locA listLoc)
-          sep
-            breakpoint
-            (\(p, l) -> sitcc (located l (p_lie layout False p)))
-            (attachRelativePos xs)
+          sep breakpoint sitcc . breakpointEnd $
+            [ located l (p_lie layout False p)
+              | (p, l) <- attachRelativePos xs
+            ]
 
 p_declLevel :: ImportDeclLevel -> R ()
 p_declLevel = \case
@@ -127,14 +127,12 @@ p_lie encLayout isAllPrevDoc relativePos = \case
       inci $ do
         let names :: [R ()]
             names = located' p_ieWrappedName <$> xs
-            items :: [R ()]
-            items = case w of
-              NoIEWildcard -> names
-              IEWildcard n ->
-                let (before, after) = splitAt n names
-                 in before ++ [txt ".."] ++ after
-        parens' (Isn't #topLevelImport) (Choice.fromBool (null items)) $
-          sep commaDelImportExport sitcc items
+        parensIE (Isn't #topLevelImport) . sep commaDelImportExport sitcc . breakpointEnd $
+          case w of
+            NoIEWildcard -> names
+            IEWildcard n ->
+              let (before, after) = splitAt n names
+               in before ++ [txt ".."] ++ after
     p_exportDoc exportDoc
   IEModuleContents _ l1 ->
     withComma $
@@ -229,18 +227,22 @@ withAllPrevDoc xs = zipWith go (inits xs) xs
       L _ IEDocNamed {} -> True
       _ -> False
 
--- | Surround given entity by parentheses @(@ and @)@.
---
--- For an empty list, the diff-friendly style leaves out the body. Even when
--- the given entity prints nothing, the multiline body still adds a newline
--- after it, which would put a blank line between the parentheses.
-parens' :: Choice "topLevelImport" -> Choice "empty" -> R () -> R ()
-parens' topLevelImport isEmpty m =
+-- | Break before the closing parenthesis in multiline lists. For an empty
+-- list, only the diff-friendly style already breaks after the opening one.
+breakpointEnd :: [R ()] -> [R ()]
+breakpointEnd = \case
+  [] -> [vlayout (pure ()) breakIfNotDiffFriendly]
+  [x] -> [x >> breakpoint']
+  x : xs -> x : breakpointEnd xs
+
+-- | Surround an import or export list with parentheses.
+parensIE :: Choice "topLevelImport" -> R () -> R ()
+parensIE topLevelImport m =
   getPrinterOpt poImportExportStyle >>= \case
     ImportExportDiffFriendly -> do
       txt "("
       breakpoint'
-      unless (Choice.isTrue isEmpty) (sitcc body)
+      sitcc body
       vlayout (txt ")") (inciByFrac (-1) trailingParen)
     _ -> sitcc $ do
       txt "("
@@ -250,18 +252,13 @@ parens' topLevelImport isEmpty m =
     body = vlayout singleLine multiLine
     singleLine = m
     multiLine = do
+      space
       commaStyle <- getCommaStyle
       case commaStyle of
         -- On leading commas, list elements are inline with the enclosing parentheses
-        Leading -> do
-          space
-          m
-          newline
+        Leading -> m
         -- On trailing commas, list elements are indented
-        Trailing -> do
-          space
-          sitcc m
-          newline
+        Trailing -> sitcc m
     trailingParen = if Choice.isTrue topLevelImport then txt " )" else txt ")"
 
 getCommaStyle :: R CommaStyle
