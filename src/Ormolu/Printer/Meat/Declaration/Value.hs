@@ -392,11 +392,7 @@ p_hsCmd' isApp s = \case
   HsCmdCase _ e mgroup ->
     p_case isApp s cmdPlacement p_hsCmd e mgroup
   HsCmdIf anns _ if' then' else' ->
-    p_if cmdPlacement p_hsCmd isCmdIf anns if' then' else'
-    where
-      isCmdIf = \case
-        HsCmdIf {} -> True
-        _ -> False
+    p_if cmdPlacement p_hsCmd anns if' then' else'
   HsCmdLet (letToken, _) localBinds c ->
     p_let (s == S) p_hsCmd letToken localBinds c
   HsCmdDo _ es -> do
@@ -767,11 +763,7 @@ p_hsExpr' isApp s = \case
   HsCase _ e mgroup ->
     p_case isApp s exprPlacement p_hsExpr e mgroup
   HsIf anns if' then' else' ->
-    p_if exprPlacement p_hsExpr isExprIf anns if' then' else'
-    where
-      isExprIf = \case
-        HsIf {} -> True
-        _ -> False
+    p_if exprPlacement p_hsExpr anns if' then' else'
   HsMultiIf _ guards -> do
     txt "if"
     breakpoint
@@ -1125,13 +1117,25 @@ p_lam isApp s variant placer render mgroup = do
       breakpoint
       adjustBracing isApp s (inciApplicand isApp pMatchGroup)
 
+class HasIf a where
+  isIf :: a -> Bool
+
+instance HasIf (HsExpr GhcPs) where
+  isIf = \case
+    HsIf {} -> True
+    _ -> False
+
+instance HasIf (HsCmd GhcPs) where
+  isIf = \case
+    HsCmdIf {} -> True
+    _ -> False
+
 p_if ::
+  (HasIf body) =>
   -- | Placer
   (body -> Placement) ->
   -- | Render
   (body -> R ()) ->
-  -- | Whether the body is itself an @if@ expression
-  (body -> Bool) ->
   -- | Annotations
   AnnsIf ->
   -- | If
@@ -1141,7 +1145,7 @@ p_if ::
   -- | Else
   LocatedA body ->
   R ()
-p_if placer render isIf anns if' then' else' = do
+p_if placer render anns if' then' else' = do
   ifStyle <- getPrinterOpt poIfStyle
 
   txt "if"
@@ -1162,23 +1166,27 @@ p_if placer render isIf anns if' then' else' = do
 
       betweenSpans spanA spanB s = spanA < s && s < spanB
 
-      placeHangingLocated customPlacer tokenSpan bodyLoc@(L _ body) = do
+      placeHangingLocated placer' tokenSpan bodyLoc@(L _ body) = do
         let bodySpan = getLocA bodyLoc
             hasComments = fromMaybe False $ do
               tokenRealSpan <- srcSpanToRealSrcSpan tokenSpan
               bodyRealSpan <- srcSpanToRealSrcSpan bodySpan
               pure $ any (betweenSpans tokenRealSpan bodyRealSpan) commentSpans
-            placement = if hasComments then Normal else customPlacer body
+            placement = if hasComments then Normal else placer' body
         switchLayout [tokenSpan, bodySpan] $
           placeHanging placement (located bodyLoc render)
 
       placeBranch isElse tokenSpan body =
         case ifStyle of
-          IfHanging
-            | isElse && isIf (unLoc body) ->
-                placeHangingLocated (const Hanging) tokenSpan body
-            | isOneLineSpan (getLocA body) ->
-                placeHanging Normal (located body render)
+          IfHanging -> do
+            bodyLayout <- spansLayout [getLocA body]
+            if
+              | bodyLayout == SingleLine ->
+                  placeHanging Normal (located body render)
+              | isElse && isIf (unLoc body) ->
+                  placeHangingLocated (const Hanging) tokenSpan body
+              | otherwise ->
+                  placeHangingLocated placer tokenSpan body
           _ ->
             placeHangingLocated placer tokenSpan body
 
