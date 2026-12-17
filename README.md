@@ -288,15 +288,15 @@ You can see how Ormolu decides the fixity of operators by using `--debug`.
 
 ## Breaking changes policy
 
-Fourmolu is still in a relatively early stage of development, but it is in wide enough use that stability is a desirable property. Fourmolu aims to uphold the following principles:
+Fourmolu aims to uphold the following stability principles:
 
 1. It will always be possible to replicate Ormolu's formatting with a suitable `fourmolu.yaml`
 
 1. Breaking changes will be avoided where possible, but may still occur in the following circumstances:
 
-  * Fourmolu inherits a breaking change from Ormolu
-  * The change reverts a prior breaking change, which caused a regression
-  * Other exceptional situations, on a case-by-case basis
+    * Fourmolu inherits a breaking change from Ormolu
+    * The change reverts a prior breaking change, which caused a regression
+    * Other exceptional situations, on a case-by-case basis
 
 ## Contributing
 
