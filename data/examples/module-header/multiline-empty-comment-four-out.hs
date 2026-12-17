@@ -1,3 +1,2 @@
 module Foo ( -- test
-
 ) where
