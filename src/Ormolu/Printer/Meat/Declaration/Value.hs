@@ -269,10 +269,7 @@ p_match' placer render style isInfix multAnn strictness m_pats GRHSs {..} = do
                 Normal
           _ -> blockPlacement placer grhssGRHSs
       guardNeedsLineBreak :: XRec GhcPs (GRHS GhcPs body) -> Bool
-      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = case guardLStmts of
-        [] -> False
-        [g] -> not . isOneLineSpan . getLocA $ g
-        _ -> True
+      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = guardsSpanLines guardLStmts
       p_body = do
         let groupStyle =
               if isCase style && hasGuards
@@ -329,17 +326,30 @@ p_grhs' parentPlacement placer render style (GRHS _ guards body) =
       txt "|"
       space
       sitccIfTrailing (sep commaDel (sitcc . located' p_stmt) xs)
-      space
-      inci $ case style of
-        EqualSign -> txt "="
-        RightArrow -> token'rarrow
-      -- If we have a sequence of guards and it is placed in the normal way,
-      -- then we indent one level more for readability. Otherwise (all
-      -- guards are on the same line) we do not need to indent, as it would
-      -- look like double indentation without a good reason.
+      guardStyle <- getPrinterOpt poGuardStyle
       indent <- getPrinterOpt poIndentation
-      inciIf (indent <= 2 && parentPlacement == Normal) (placeHanging placement p_body)
+      leadingGuardEnd <-
+        vlayout (pure False) (pure (guardStyle == GuardLeading && guardsSpanLines xs))
+      if leadingGuardEnd
+        then do
+          -- The '=' or '->' starts the line after the last guard, under the
+          -- '|', and the body follows it on the same line.
+          breakpoint
+          p_guardEnd
+          space
+          inciIf (indent <= 2) p_body
+        else do
+          space
+          inci p_guardEnd
+          -- If we have a sequence of guards and it is placed in the normal way,
+          -- then we indent one level more for readability. Otherwise (all
+          -- guards are on the same line) we do not need to indent, as it would
+          -- look like double indentation without a good reason.
+          inciIf (indent <= 2 && parentPlacement == Normal) (placeHanging placement p_body)
   where
+    p_guardEnd = case style of
+      EqualSign -> txt "="
+      RightArrow -> token'rarrow
     placement =
       case endOfGuards of
         Nothing -> placer (unLoc body)
@@ -1589,6 +1599,15 @@ withGuards = any (checkOne . unLoc)
   where
     checkOne (GRHS _ [] _) = False
     checkOne _ = True
+
+-- | Return 'True' if the guards of one RHS are printed on more than one line
+-- in a multi-line layout: there are several of them, or the only one spans
+-- several lines.
+guardsSpanLines :: [GuardLStmt GhcPs] -> Bool
+guardsSpanLines = \case
+  [] -> False
+  [g] -> not . isOneLineSpan . getLocA $ g
+  _ -> True
 
 -- | For use before record braces. Collapse to empty if not 'poRecordBraceSpace'.
 breakpointPreRecordBrace :: R ()

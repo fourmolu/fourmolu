@@ -1,0 +1,1 @@
+* Add `guard-style` option: with `leading`, the `=` or `->` after guards that span several lines starts the next line, under the `|` ([#PR](https://github.com/fourmolu/fourmolu/pull/PR))
