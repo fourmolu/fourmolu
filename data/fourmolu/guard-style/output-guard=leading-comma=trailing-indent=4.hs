@@ -4,13 +4,13 @@ x :: Int -> (Int, Int)
 x i
     | Just x <- const Nothing i,
       Just y <- Just i
-    = (x, y)
+        = (x, y)
 
 multilineGuard :: Int -> Int
 multilineGuard n
     | n
         > 0
-    = n
+        = n
     | otherwise = 0
 
 oneLineGuards :: Int -> Int
@@ -27,9 +27,9 @@ doBody :: Maybe Int -> IO ()
 doBody m
     | Just n <- m,
       n > 0
-    = do
-        print n
-        print (n + 1)
+        = do
+            print n
+            print (n + 1)
     | otherwise = pure ()
 
 caseGuards :: Maybe Int -> Int
@@ -37,7 +37,7 @@ caseGuards m = case m of
     Just n
         | n > 0,
           even n
-        -> n
+            -> n
         | otherwise -> 0
     Nothing -> 0
 
@@ -46,5 +46,5 @@ multiWayIf n =
     if
         | n > 0,
           even n
-        -> n
+            -> n
         | otherwise -> 0
