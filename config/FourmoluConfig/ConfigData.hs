@@ -220,6 +220,16 @@ allOptions =
         cliOverrides = emptyOverrides
       },
     Option
+      { name = "guard-style",
+        fieldName = Just "poGuardStyle",
+        description = "Where to put the '=' or '->' after guards that span several lines",
+        type_ = "GuardStyle",
+        default_ = HsExpr "GuardTrailing",
+        ormolu = HsExpr "GuardTrailing",
+        sinceVersion = Nothing,
+        cliOverrides = emptyOverrides
+      },
+    Option
       { name = "single-constraint-parens",
         fieldName = Just "poSingleConstraintParens",
         description = "Whether to put parentheses around a single constraint",
@@ -480,6 +490,13 @@ allFieldTypes =
         enumOptions =
           [ ("IfIndented", "indented"),
             ("IfHanging", "hanging")
+          ]
+      },
+    FieldTypeEnum
+      { fieldTypeName = "GuardStyle",
+        enumOptions =
+          [ ("GuardTrailing", "trailing"),
+            ("GuardLeading", "leading")
           ]
       },
     FieldTypeEnum

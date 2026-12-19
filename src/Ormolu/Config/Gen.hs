@@ -18,6 +18,7 @@ module Ormolu.Config.Gen
   , LetStyle (..)
   , InStyle (..)
   , IfStyle (..)
+  , GuardStyle (..)
   , Unicode (..)
   , SingleConstraintParens (..)
   , ColumnLimit (..)
@@ -82,6 +83,8 @@ data PrinterOpts f =
       poInStyle :: f InStyle
     , -- | Styling of if-statements
       poIfStyle :: f IfStyle
+    , -- | Where to put the '=' or '->' after guards that span several lines
+      poGuardStyle :: f GuardStyle
     , -- | Whether to put parentheses around a single constraint
       poSingleConstraintParens :: f SingleConstraintParens
     , -- | Whether to put parentheses around a single deriving class
@@ -121,6 +124,7 @@ emptyPrinterOpts =
     , poLetStyle = Nothing
     , poInStyle = Nothing
     , poIfStyle = Nothing
+    , poGuardStyle = Nothing
     , poSingleConstraintParens = Nothing
     , poSingleDerivingParens = Nothing
     , poSortConstraints = Nothing
@@ -151,6 +155,7 @@ defaultPrinterOpts =
     , poLetStyle = pure LetAuto
     , poInStyle = pure InRightAlign
     , poIfStyle = pure IfIndented
+    , poGuardStyle = pure GuardTrailing
     , poSingleConstraintParens = pure ConstraintAlways
     , poSingleDerivingParens = pure DerivingAlways
     , poSortConstraints = pure False
@@ -188,6 +193,7 @@ fillMissingPrinterOpts p1 p2 =
     , poLetStyle = maybe (poLetStyle p2) pure (poLetStyle p1)
     , poInStyle = maybe (poInStyle p2) pure (poInStyle p1)
     , poIfStyle = maybe (poIfStyle p2) pure (poIfStyle p1)
+    , poGuardStyle = maybe (poGuardStyle p2) pure (poGuardStyle p1)
     , poSingleConstraintParens = maybe (poSingleConstraintParens p2) pure (poSingleConstraintParens p1)
     , poSingleDerivingParens = maybe (poSingleDerivingParens p2) pure (poSingleDerivingParens p1)
     , poSortConstraints = maybe (poSortConstraints p2) pure (poSortConstraints p1)
@@ -273,6 +279,10 @@ parsePrinterOptsCLI f =
       "Styling of if-statements (choices: \"indented\" or \"hanging\") (default: indented)"
       "OPTION"
     <*> f
+      "guard-style"
+      "Where to put the '=' or '->' after guards that span several lines (choices: \"trailing\" or \"leading\") (default: trailing)"
+      "OPTION"
+    <*> f
       "single-constraint-parens"
       "Whether to put parentheses around a single constraint (choices: \"auto\", \"always\", or \"never\") (default: always)"
       "OPTION"
@@ -328,6 +338,7 @@ parsePrinterOptsJSON f =
     <*> f "let-style"
     <*> f "in-style"
     <*> f "if-style"
+    <*> f "guard-style"
     <*> f "single-constraint-parens"
     <*> f "single-deriving-parens"
     <*> f "sort-constraints"
@@ -421,6 +432,11 @@ data InStyle
 data IfStyle
   = IfIndented
   | IfHanging
+  deriving (Eq, Show, Enum, Bounded)
+
+data GuardStyle
+  = GuardTrailing
+  | GuardLeading
   deriving (Eq, Show, Enum, Bounded)
 
 data Unicode
@@ -688,6 +704,28 @@ instance RenderPrinterOpt IfStyle where
     IfIndented -> "indented"
     IfHanging -> "hanging"
 
+instance Aeson.FromJSON GuardStyle where
+  parseJSON =
+    Aeson.withText "GuardStyle" $ \s ->
+      either Aeson.parseFail pure $
+        parsePrinterOptType (Text.unpack s)
+
+instance PrinterOptsFieldType GuardStyle where
+  parsePrinterOptType s =
+    case s of
+      "trailing" -> Right GuardTrailing
+      "leading" -> Right GuardLeading
+      _ ->
+        Left . unlines $
+          [ "unknown value: " <> show s
+          , "Valid values are: \"trailing\" or \"leading\""
+          ]
+
+instance RenderPrinterOpt GuardStyle where
+  renderPrinterOpt = \case
+    GuardTrailing -> "trailing"
+    GuardLeading -> "leading"
+
 instance Aeson.FromJSON Unicode where
   parseJSON =
     Aeson.withText "Unicode" $ \s ->
@@ -900,6 +938,9 @@ defaultPrinterOptsYaml =
     , ""
     , "# Styling of if-statements (choices: indented or hanging)"
     , "if-style: indented"
+    , ""
+    , "# Where to put the '=' or '->' after guards that span several lines (choices: trailing or leading)"
+    , "guard-style: trailing"
     , ""
     , "# Whether to put parentheses around a single constraint (choices: auto, always, or never)"
     , "single-constraint-parens: always"

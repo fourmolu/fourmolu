@@ -272,6 +272,23 @@ spec =
           checkIdempotence = True
         },
       TestGroup
+        { label = "guard-style",
+          isMulti = False,
+          testCases = (,,) <$> allOptions <*> allOptions <*> [2, 4],
+          updateConfig = \(guardStyle, commaStyle, indent) opts ->
+            opts
+              { poIndentation = pure indent,
+                poGuardStyle = pure guardStyle,
+                poCommaStyle = pure commaStyle
+              },
+          showTestCase = \(guardStyle, commaStyle, indent) ->
+            [ "guard=" ++ renderPrinterOpt guardStyle,
+              "comma=" ++ renderPrinterOpt commaStyle,
+              "indent=" ++ renderPrinterOpt indent
+            ],
+          checkIdempotence = True
+        },
+      TestGroup
         { label = "single-constraint-parens",
           isMulti = False,
           testCases = allOptions,

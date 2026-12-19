@@ -269,10 +269,7 @@ p_match' placer render style isInfix multAnn strictness m_pats GRHSs {..} = do
                 Normal
           _ -> blockPlacement placer grhssGRHSs
       guardNeedsLineBreak :: XRec GhcPs (GRHS GhcPs body) -> Bool
-      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = case guardLStmts of
-        [] -> False
-        [g] -> not . isOneLineSpan . getLocA $ g
-        _ -> True
+      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = isMultiLineGuard guardLStmts
       p_body = do
         let groupStyle =
               if isCase style && hasGuards
@@ -329,17 +326,32 @@ p_grhs' parentPlacement placer render style (GRHS _ guards body) =
       txt "|"
       space
       sitccIfTrailing (sep commaDel (sitcc . located' p_stmt) xs)
-      space
-      inci $ case style of
-        EqualSign -> txt "="
-        RightArrow -> token'rarrow
-      -- If we have a sequence of guards and it is placed in the normal way,
-      -- then we indent one level more for readability. Otherwise (all
-      -- guards are on the same line) we do not need to indent, as it would
-      -- look like double indentation without a good reason.
+      guardStyle <- getPrinterOpt poGuardStyle
       indent <- getPrinterOpt poIndentation
-      inciIf (indent <= 2 && parentPlacement == Normal) (placeHanging placement p_body)
+      layout <- getLayout
+      if layout == MultiLine && guardStyle == GuardLeading && isMultiLineGuard xs
+        then do
+          -- The '=' or '->' starts the line after the last guard, followed
+          -- by the body. It is indented to where the body starts with
+          -- 'GuardTrailing', so that it does not line up with the '|' of the
+          -- next guard.
+          breakpoint
+          inciIf (indent <= 2) . inci $ do
+            p_guardEnd
+            space
+            p_body
+        else do
+          space
+          inci p_guardEnd
+          -- If we have a sequence of guards and it is placed in the normal way,
+          -- then we indent one level more for readability. Otherwise (all
+          -- guards are on the same line) we do not need to indent, as it would
+          -- look like double indentation without a good reason.
+          inciIf (indent <= 2 && parentPlacement == Normal) (placeHanging placement p_body)
   where
+    p_guardEnd = case style of
+      EqualSign -> txt "="
+      RightArrow -> token'rarrow
     placement =
       case endOfGuards of
         Nothing -> placer (unLoc body)
@@ -1589,6 +1601,14 @@ withGuards = any (checkOne . unLoc)
   where
     checkOne (GRHS _ [] _) = False
     checkOne _ = True
+
+-- | Return 'True' if the guards are printed on more than one line in a multi-line
+-- layout. That is, there are several of them, or the only one spans several lines.
+isMultiLineGuard :: [GuardLStmt GhcPs] -> Bool
+isMultiLineGuard = \case
+  [] -> False
+  [g] -> not . isOneLineSpan . getLocA $ g
+  _ -> True
 
 -- | For use before record braces. Collapse to empty if not 'poRecordBraceSpace'.
 breakpointPreRecordBrace :: R ()
