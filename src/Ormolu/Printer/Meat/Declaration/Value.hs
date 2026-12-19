@@ -269,7 +269,7 @@ p_match' placer render style isInfix multAnn strictness m_pats GRHSs {..} = do
                 Normal
           _ -> blockPlacement placer grhssGRHSs
       guardNeedsLineBreak :: XRec GhcPs (GRHS GhcPs body) -> Bool
-      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = guardsSpanLines guardLStmts
+      guardNeedsLineBreak (L _ (GRHS _ guardLStmts _)) = isMultiLineGuard guardLStmts
       p_body = do
         let groupStyle =
               if isCase style && hasGuards
@@ -328,16 +328,18 @@ p_grhs' parentPlacement placer render style (GRHS _ guards body) =
       sitccIfTrailing (sep commaDel (sitcc . located' p_stmt) xs)
       guardStyle <- getPrinterOpt poGuardStyle
       indent <- getPrinterOpt poIndentation
-      leadingGuardEnd <-
-        vlayout (pure False) (pure (guardStyle == GuardLeading && guardsSpanLines xs))
-      if leadingGuardEnd
+      layout <- getLayout
+      if layout == MultiLine && guardStyle == GuardLeading && isMultiLineGuard xs
         then do
-          -- The '=' or '->' starts the line after the last guard, under the
-          -- '|', and the body follows it on the same line.
+          -- The '=' or '->' starts the line after the last guard, followed
+          -- by the body. It is indented to where the body starts with
+          -- 'GuardTrailing', so that it does not line up with the '|' of the
+          -- next guard.
           breakpoint
-          p_guardEnd
-          space
-          inciIf (indent <= 2) p_body
+          inciIf (indent <= 2) . inci $ do
+            p_guardEnd
+            space
+            p_body
         else do
           space
           inci p_guardEnd
@@ -1600,11 +1602,10 @@ withGuards = any (checkOne . unLoc)
     checkOne (GRHS _ [] _) = False
     checkOne _ = True
 
--- | Return 'True' if the guards of one RHS are printed on more than one line
--- in a multi-line layout: there are several of them, or the only one spans
--- several lines.
-guardsSpanLines :: [GuardLStmt GhcPs] -> Bool
-guardsSpanLines = \case
+-- | Return 'True' if the guards are printed on more than one line in a multi-line
+-- layout. That is, there are several of them, or the only one spans several lines.
+isMultiLineGuard :: [GuardLStmt GhcPs] -> Bool
+isMultiLineGuard = \case
   [] -> False
   [g] -> not . isOneLineSpan . getLocA $ g
   _ -> True
