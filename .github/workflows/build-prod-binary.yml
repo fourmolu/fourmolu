@@ -53,7 +53,7 @@ jobs:
             exit 1
           fi
       -
-        uses: haskell-actions/setup@v2.13.0
+        uses: haskell-actions/setup@v2.13.1
         with:
           enable-stack: true
           stack-no-global: true
