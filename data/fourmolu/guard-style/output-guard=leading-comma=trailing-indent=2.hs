@@ -27,9 +27,9 @@ doBody :: Maybe Int -> IO ()
 doBody m
   | Just n <- m,
     n > 0
-      = do
-        print n
-        print (n + 1)
+  = do
+      print n
+      print (n + 1)
   | otherwise = pure ()
 
 caseGuards :: Maybe Int -> Int
@@ -47,4 +47,34 @@ multiWayIf n =
     | n > 0,
       even n
         -> n
+    | otherwise -> 0
+
+multilineBody :: Int -> Int
+multilineBody n
+  | n > 0,
+    even n
+  = max
+      n
+      1
+  | otherwise = 0
+
+caseDoBody :: Maybe Int -> IO ()
+caseDoBody m = case m of
+  Just n
+    | n > 0,
+      even n
+    -> do
+        print n
+        print (n + 1)
+    | otherwise -> pure ()
+  Nothing -> pure ()
+
+multiWayIfMultilineBody :: Int -> Int
+multiWayIfMultilineBody n =
+  if
+    | n > 0,
+      even n
+    -> max
+        n
+        1
     | otherwise -> 0

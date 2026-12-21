@@ -332,14 +332,22 @@ p_grhs' parentPlacement placer render style (GRHS _ guards body) =
       if layout == MultiLine && guardStyle == GuardLeading && isMultiLineGuard xs
         then do
           -- The '=' or '->' starts the line after the last guard, followed
-          -- by the body. It is indented to where the body starts with
-          -- 'GuardTrailing', so that it does not line up with the '|' of the
-          -- next guard.
+          -- by the body. With a one-line body, it is indented to where the
+          -- body starts with 'GuardTrailing', so that it does not line up
+          -- with the '|' of the next guard. With a multi-line body, it lines
+          -- up with the '|', and the indented body sets it apart instead.
           breakpoint
-          inciIf (indent <= 2) . inci $ do
-            p_guardEnd
-            space
-            p_body
+          if isOneLineSpan (getLocA body)
+            then inciIf (indent <= 2) . inci $ do
+              p_guardEnd
+              space
+              p_body
+            else do
+              p_guardEnd
+              space
+              -- With a small indentation, indent the body one more level, so
+              -- that its continuation lines start past its first token.
+              inciIf (indent <= 2) p_body
         else do
           space
           inci p_guardEnd
