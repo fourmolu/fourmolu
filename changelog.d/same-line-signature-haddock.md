@@ -1,0 +1,1 @@
+* Keep a one-line trailing Haddock on the same line as its function argument, result, constructor field or derived class, if it was written there. This applies when Haddocks are printed after the type, e.g. with `function-arrows: leading` ([#269](https://github.com/fourmolu/fourmolu/issues/269))

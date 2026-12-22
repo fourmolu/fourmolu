@@ -51,12 +51,12 @@ import Data.Functor ((<&>))
 import Data.List (sortOn)
 import Data.Maybe (isJust)
 import GHC.Hs
-import GHC.Types.SrcLoc (GenLocated (..))
+import GHC.Types.SrcLoc (GenLocated (..), SrcSpan)
 import GHC.Types.Var (Specificity (..))
 import GHC.Utils.Outputable (Outputable)
 import Ormolu.Config
 import Ormolu.Printer.Combinators
-import Ormolu.Printer.Meat.Common (p_arrow, p_hsDocInline, p_rdrName)
+import Ormolu.Printer.Meat.Common (isHaddockOnSameLine, p_arrow, p_hsDocInline, p_rdrName)
 import Ormolu.Utils (showOutputable)
 import Prelude hiding (span)
 
@@ -346,8 +346,10 @@ p_parsedFunArg span item doc multAnn = do
     setLocated_ (L span item)
     setInArgList True
 
+  keepHaddockOnLine <- shouldKeepHaddockOnLine (getLocA item) doc
   let renderArrow = p_arrow (located' (renderFunReprMult @a)) multAnn
-  withHaddocks (Isn't #end) doc $ do
+      argBreak = if keepHaddockOnLine then liftR space else interArgBreak
+  withHaddocks (Isn't #end) (getLocA item) doc $ do
     withApplyLeadingDelim $ \applyLeadingDelim' ->
       liftR . located item $ \arg -> do
         traverse_ id applyLeadingDelim'
@@ -355,9 +357,9 @@ p_parsedFunArg span item doc multAnn = do
     if isTrailing (Is #argDelim)
       then do
         liftR $ space >> renderArrow
-        interArgBreak
+        argBreak
       else do
-        interArgBreak
+        argBreak
         setLeadingDelim (renderArrow >> space)
 
 p_parsedFunReturn ::
@@ -368,7 +370,7 @@ p_parsedFunReturn ::
   PrintHsFun ()
 p_parsedFunReturn item doc = do
   setLocated_ item
-  withHaddocks (Is #end) doc $ do
+  withHaddocks (Is #end) (getLocA item) doc $ do
     applyLeadingDelim
     liftR $ located item (renderFunReprRet @a)
 
@@ -467,26 +469,44 @@ p_hsContext' f = \case
 
 {----- Helpers -----}
 
-withHaddocks :: (MonadR m) => Choice "end" -> Maybe (LHsDoc GhcPs) -> m a -> m a
-withHaddocks isEnd doc m = do
+getIsLeadingHaddock :: (MonadR m) => m (Choice "pipe")
+getIsLeadingHaddock = do
   isTrailing <- getIsTrailing
-  isLeadingHaddock <-
-    liftR $
-      getPrinterOpt poHaddockLocSignature <&> \case
-        HaddockLocSigAuto ->
-          if isTrailing (Is #argDelim) then With #pipe else Without #pipe
-        HaddockLocSigLeading ->
-          With #pipe
-        HaddockLocSigTrailing ->
-          Without #pipe
+  liftR $
+    getPrinterOpt poHaddockLocSignature <&> \case
+      HaddockLocSigAuto ->
+        if isTrailing (Is #argDelim) then With #pipe else Without #pipe
+      HaddockLocSigLeading ->
+        With #pipe
+      HaddockLocSigTrailing ->
+        Without #pipe
+
+-- | Should the Haddock go after the item on the same line, as it was written?
+shouldKeepHaddockOnLine :: (MonadR m) => SrcSpan -> Maybe (LHsDoc GhcPs) -> m Bool
+shouldKeepHaddockOnLine itemSpan doc = do
+  isLeadingHaddock <- getIsLeadingHaddock
+  pure $ Choice.isFalse isLeadingHaddock && any (isHaddockOnSameLine itemSpan) doc
+
+withHaddocks ::
+  (MonadR m) =>
+  Choice "end" ->
+  -- | Location of the documented item
+  SrcSpan ->
+  Maybe (LHsDoc GhcPs) ->
+  m a ->
+  m a
+withHaddocks isEnd itemSpan doc m = do
+  isLeadingHaddock <- getIsLeadingHaddock
+  keepHaddockOnLine <- shouldKeepHaddockOnLine itemSpan doc
 
   if Choice.isTrue isLeadingHaddock
     then do
       traverse (liftR . p_hsDocInline Pipe (With #endNewline)) doc *> m
     else do
-      let (pre, endNewline) =
+      let haddockBreak = if keepHaddockOnLine then space else newline
+          (pre, endNewline) =
             if Choice.isTrue isEnd
-              then (when (isJust doc) (liftR newline), Without #endNewline)
+              then (when (isJust doc) (liftR haddockBreak), Without #endNewline)
               else (pure (), With #endNewline)
       m <* pre <* traverse (liftR . p_hsDocInline Caret endNewline) doc
 
