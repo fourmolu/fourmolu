@@ -51,3 +51,31 @@ newtype DerivingViaWithDoc = DerivingViaWithDoc Int
           Show
         )
         via Int
+
+haddockBeforeArrow ::
+    -- | first argument
+    Int ->
+    -- | second argument
+    (Int -> Int) ->
+    -- | result
+    String
+haddockOnNextLine ::
+    -- | first argument
+    Int ->
+    -- | second argument
+    Int ->
+    -- | result
+    String
+undocumentedArgument ::
+    -- | first argument
+    Int ->
+    Int ->
+    -- | result
+    String
+
+data ConstructorFields
+    = ConstructorFields
+        -- | first field
+        Int
+        -- | second field
+        String

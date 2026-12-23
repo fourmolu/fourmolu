@@ -135,7 +135,7 @@ p_hsType = \case
     --       String
     --       -- | Age
     --       Int
-    withHaddocks (Is #end) (Just str) $ do
+    withHaddocks (Is #end) (getLocA t) (Just str) $ do
       located t p_hsType
   HsExplicitListTy _ p xs -> do
     case p of
@@ -252,7 +252,7 @@ p_hsConDeclField CDF {..} = do
     p_hsType ty
 
 p_hsConDeclFieldWithDoc :: HsConDeclField GhcPs -> R ()
-p_hsConDeclFieldWithDoc cdf = withHaddocks (Is #end) cdf.cdf_doc $ do
+p_hsConDeclFieldWithDoc cdf = withHaddocks (Is #end) (getLocA cdf.cdf_type) cdf.cdf_doc $ do
   p_hsConDeclField cdf
 
 p_lhsTypeArg :: LHsTypeArg GhcPs -> R ()

@@ -32,3 +32,26 @@ data DerivingWithDoc = DerivingWithDoc
 newtype DerivingViaWithDoc = DerivingViaWithDoc Int
   deriving Show -- ^ derived class
     via Int
+
+haddockBeforeArrow ::
+  Int -- ^ first argument
+  -> (Int -> Int) -- ^ second argument
+  -> String -- ^ result
+
+haddockOnNextLine ::
+  Int ->
+  -- ^ first argument
+  Int -> -- ^ second argument
+  String
+  -- ^ result
+
+undocumentedArgument ::
+  Int -> -- ^ first argument
+  Int ->
+  String -- ^ result
+
+data ConstructorFields
+  = ConstructorFields
+      Int -- ^ first field
+      String
+      -- ^ second field
