@@ -7,6 +7,7 @@ module Ormolu.Printer.Comments
   ( spitPrecedingComments,
     spitFollowingComments,
     spitRemainingComments,
+    spitRemainingComment,
     spitCommentNow,
     spitCommentPending,
     CommentSlot (..),

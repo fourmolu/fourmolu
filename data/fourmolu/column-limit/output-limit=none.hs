@@ -96,6 +96,7 @@ testFund =
 {- // -}
 
 {----- BlockArguments (https://github.com/fourmolu/fourmolu/issues/377) -----}
+
 {-# LANGUAGE BlockArguments #-}
 
 putThen :: String -> IO a -> IO a

@@ -67,7 +67,7 @@ mkCommentStream ::
   HsModule GhcPs ->
   -- | Stack header, pragmas, comment stream, and Haddock source text
   ( Maybe LComment,
-    [([LComment], Pragma)],
+    [([LComment], RealLocated Pragma)],
     CommentStream,
     HaddockText
   )
@@ -293,7 +293,7 @@ extractPragmas ::
   Maybe RealSrcLoc ->
   -- | Comment stream to analyze
   [RealLocated Text] ->
-  ([LComment], [([LComment], Pragma)])
+  ([LComment], [([LComment], RealLocated Pragma)])
 extractPragmas input headerEnd = go initialLs id id
   where
     initialLs = zip [1 ..] (T.lines input)
@@ -312,7 +312,7 @@ extractPragmas input headerEnd = go initialLs id id
         case parsePragma (unRealSrcSpan x) of
           Just pragma
             | inHeader x ->
-                let combined ys = (csSoFar ys, pragma)
+                let combined ys = (csSoFar ys, pragma <$ x)
                     go' ls' ys rest = go ls' id (pragmasSoFar . (combined ys :)) rest
                  in case xs of
                       [] -> go' ls [] xs

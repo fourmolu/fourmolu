@@ -1,3 +1,9 @@
+-- Header comment
+
+-- Comment on OverloadedStrings
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE LambdaCase #-}
+
 import Foo
 import Foo.Inner
 

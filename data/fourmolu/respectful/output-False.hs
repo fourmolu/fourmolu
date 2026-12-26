@@ -1,3 +1,8 @@
+{-# LANGUAGE LambdaCase #-}
+-- Header comment
+-- Comment on OverloadedStrings
+{-# LANGUAGE OverloadedStrings #-}
+
 import Bar
 import Baz
 import Foo
