@@ -84,11 +84,10 @@ splitHeaderComments ::
 splitHeaderComments = \case
   [] -> ([], [])
   (cs, p) : ps ->
-    -- Sorted, because @cs@ can end with a comment written after the pragma.
-    let locs = L.sort (getLoc p : fmap getLoc cs)
-        blankLineBetween x y = srcSpanStartLine y > srcSpanEndLine x + 1
-        blankLines = zipWith blankLineBetween locs (drop 1 locs)
-        (headerComments, cs') = splitAt (length (L.dropWhileEnd not blankLines)) cs
+    let commentLines = concat [[srcSpanStartLine l .. srcSpanEndLine l] | L l _ <- cs]
+        -- The closest line above the pragma without a comment on it.
+        blankLine = until (`notElem` commentLines) pred (srcSpanStartLine (getLoc p) - 1)
+        (headerComments, cs') = span ((< blankLine) . srcSpanStartLine . getLoc) cs
      in (headerComments, (cs', p) : ps)
 
 p_pragma :: [LComment] -> PragmaTy -> Text -> R ()
