@@ -33,8 +33,9 @@ data CommentSlot
     -- sorted on purpose, so the order such a comment comes out in says
     -- nothing.
     SlotPragma
-  | -- | Attached to nothing: the Stack header, or a leftover flushed at the
-    -- end of the module by 'Ormolu.Printer.Comments.spitRemainingComments'
+  | -- | Attached to nothing: the Stack header, the header comments above the
+    -- pragmas, or a leftover flushed at the end of the module by
+    -- 'Ormolu.Printer.Comments.spitRemainingComments'
     SlotFloating
   deriving (Eq, Show)
 

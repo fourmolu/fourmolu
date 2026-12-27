@@ -36,7 +36,7 @@ p_hsModule ::
   -- | Stack header
   Maybe LComment ->
   -- | Pragmas and the associated comments
-  [([LComment], Pragma)] ->
+  [([LComment], RealLocated Pragma)] ->
   -- | AST to print
   HsModule GhcPs ->
   R ()

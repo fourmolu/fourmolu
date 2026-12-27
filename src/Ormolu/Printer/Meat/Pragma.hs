@@ -17,6 +17,7 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import GHC.Driver.Flags (Language)
 import GHC.Types.SrcLoc
+import Ormolu.Config
 import Ormolu.Parser.CommentStream
 import Ormolu.Parser.Pragma (Pragma (..))
 import Ormolu.Printer.Combinators hiding (Placement (..))
@@ -52,9 +53,11 @@ data LanguagePragmaClass
   deriving (Eq, Ord)
 
 -- | Print a collection of 'Pragma's with their associated comments.
-p_pragmas :: [([LComment], Pragma)] -> R ()
+p_pragmas :: [([LComment], RealLocated Pragma)] -> R ()
 p_pragmas ps = do
-  let prepare = L.sortOn snd . L.nub . concatMap analyze
+  isRespectful <- getPrinterOpt poRespectful
+  let (headerComments, ps') = if isRespectful then splitHeaderComments ps else ([], ps)
+      prepare = L.sortOn snd . L.nub . concatMap (analyze . fmap unLoc)
       analyze = \case
         -- @{-# LANGUAGE A, B #-}@ becomes one pragma per extension, but the
         -- comment written above it was written once. It goes to the first
@@ -67,8 +70,25 @@ p_pragmas ps = do
                 (y : ys) -> (cs, f y) : ((mempty,) . f <$> ys)
         (cs, PragmaOptionsGHC x) -> [(cs, (OptionsGHC, x))]
         (cs, PragmaOptionsHaddock x) -> [(cs, (OptionsHaddock, x))]
-  forM_ (prepare ps) $ \(cs, (pragmaTy, x)) ->
+  forM_ headerComments spitRemainingComment
+  newline
+  forM_ (prepare ps') $ \(cs, (pragmaTy, x)) ->
     p_pragma cs pragmaTy x
+
+-- | Split off the comments that a blank line separates from the first
+-- pragma. They belong to the file rather than to that pragma, so they should
+-- stay at the top when the pragmas are sorted.
+splitHeaderComments ::
+  [([LComment], RealLocated Pragma)] ->
+  ([LComment], [([LComment], RealLocated Pragma)])
+splitHeaderComments = \case
+  [] -> ([], [])
+  (cs, p) : ps ->
+    let commentLines = concat [[srcSpanStartLine l .. srcSpanEndLine l] | L l _ <- cs]
+        -- The closest line above the pragma without a comment on it.
+        blankLine = until (`notElem` commentLines) pred (srcSpanStartLine (getLoc p) - 1)
+        (headerComments, cs') = span ((< blankLine) . srcSpanStartLine . getLoc) cs
+     in (headerComments, (cs', p) : ps)
 
 p_pragma :: [LComment] -> PragmaTy -> Text -> R ()
 p_pragma comments ty x = do

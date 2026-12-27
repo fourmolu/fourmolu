@@ -14,7 +14,7 @@ import Distribution.ModuleName (ModuleName)
 import GHC.Data.EnumSet (EnumSet)
 import GHC.Hs (GhcPs, HsModule)
 import GHC.LanguageExtensions.Type
-import GHC.Types.SrcLoc (getLoc)
+import GHC.Types.SrcLoc (RealLocated, getLoc)
 import Ormolu.Config (SourceType)
 import Ormolu.Fixity (ModuleFixityMap)
 import Ormolu.Parser.CommentStream
@@ -32,7 +32,7 @@ data ParseResult = ParseResult
     -- | Stack header
     prStackHeader :: Maybe LComment,
     -- | Pragmas and the associated comments
-    prPragmas :: [([LComment], Pragma)],
+    prPragmas :: [([LComment], RealLocated Pragma)],
     -- | Comment stream
     prCommentStream :: CommentStream,
     -- | Source text of the module's Haddocks, keyed by span
