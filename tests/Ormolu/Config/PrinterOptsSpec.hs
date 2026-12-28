@@ -91,6 +91,16 @@ spec =
           checkIdempotence = False
         },
       TestGroup
+        { label = "column-limit-patterns",
+          isMulti = False,
+          testCases = [ColumnLimit 80],
+          updateConfig = \columnLimit opts -> opts {poColumnLimit = pure columnLimit},
+          showTestCase = \columnLimit ->
+            [ "limit=" ++ renderColumnLimit columnLimit
+            ],
+          checkIdempotence = True
+        },
+      TestGroup
         { label = "function-arrows",
           isMulti = False,
           testCases = allOptions,

@@ -1,0 +1,1 @@
+* Fix the layout changing on the second run with `column-limit`, when the limit breaks up a pattern in a function definition, a `case` alternative or a pattern binding ([#578](https://github.com/fourmolu/fourmolu/pull/578))
