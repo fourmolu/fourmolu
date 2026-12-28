@@ -106,3 +106,9 @@ main :: IO ()
 main = do
     putThen "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789" do
         putStrLn ""
+
+{- // -}
+
+{----- Infix definition with more than two arguments -----}
+
+((argument0, argument1, argument2, argument3, argument4, argument5, argument6, argument7) `operator` x) y = x

@@ -212,10 +212,24 @@ p_match' placer render style isInfix multAnn strictness m_pats GRHSs {..} = do
           containsOrPat = everything (||) $ \b -> case cast @_ @(Pat GhcPs) b of
             Just OrPat {} -> True
             _ -> False
+      -- The column limit does not break up the pattern group itself. But when
+      -- it breaks one of the patterns, the group is multiline too, exactly as
+      -- if that pattern were already multiline in the source.
+      limitBreaksPat <- case style of
+        -- 'exprPlacement' decides whether a lambda hangs, and it does not know
+        -- about the column limit. So the limit must not count here either.
+        Lambda -> pure False
+        -- The multiline layout of @(x `f` y) z@ puts the closing parenthesis
+        -- in the column of the definition, which is a parse error.
+        Function _ | isInfix, length m_pats > 2 -> pure False
+        _ -> or <$> traverse isBrokenByColumnLimit ne_pats
+      let patsLayout
+            | limitBreaksPat || not (isOneLineSpan combinedSpans) = MultiLine
+            | otherwise = SingleLine
           indentBody =
-            not (isOneLineSpan combinedSpans)
+            patsLayout == MultiLine
               && not (isCase style && containsOrPat ne_pats)
-      switchLayoutNoLimit [combinedSpans] $ do
+      enterLayout patsLayout $ do
         let stdCase = sep breakpoint (located' p_pat) m_pats
         case style of
           Function name ->
@@ -1382,6 +1396,25 @@ p_pat' inAsPat = \case
     space
     located ty p_hsType
   InvisPat _ tyPat -> p_tyPat tyPat
+
+-- | Does the column limit make 'p_pat' break up this pattern?
+--
+-- A pattern that is too wide is not always broken up: some patterns have no
+-- place for a line break, and some leave the layout to their inner pattern.
+isBrokenByColumnLimit :: LPat GhcPs -> R Bool
+isBrokenByColumnLimit pat = case unLoc pat of
+  VarPat {} -> pure False
+  LitPat {} -> pure False
+  NPat {} -> pure False
+  SplicePat {} -> pure False
+  ConPat _ _ (PrefixCon []) -> pure False
+  LazyPat _ p -> isBrokenByColumnLimit p
+  BangPat _ p -> isBrokenByColumnLimit p
+  AsPat _ _ p -> isBrokenByColumnLimit p
+  ParPat _ p -> isTooWide p
+  _ -> isTooWide pat
+  where
+    isTooWide p = (== MultiLine) <$> spansLayout [getLocA p]
 
 p_tyPat :: HsTyPat GhcPs -> R ()
 p_tyPat (HsTP _ ty) = txt "@" *> located ty p_hsType

@@ -38,7 +38,6 @@ module Ormolu.Printer.Combinators
     located',
     switchLayout,
     switchLayoutWithEnclosingComments,
-    switchLayoutNoLimit,
     spansLayout,
     enterLayout,
     Layout (..),
@@ -201,13 +200,6 @@ switchLayout spans' m = do
   csSpans <- commentSpansIn (combineSrcSpans' <$> NE.nonEmpty spans')
   layout <- spansLayout (spans' <> csSpans)
   enterLayout layout m
-
--- | Same as 'switchLayout', except disregards the column limit.
---
--- It should be used for the argument list in function definitions because
--- the column limit can't be enforced there without changing the AST.
-switchLayoutNoLimit :: [SrcSpan] -> R () -> R ()
-switchLayoutNoLimit spans = enterLayout (spansLayoutWithLimit NoLimit spans)
 
 -- | Like 'switchLayout', but the comments are looked for in the enclosing
 -- element rather than in the given spans.
