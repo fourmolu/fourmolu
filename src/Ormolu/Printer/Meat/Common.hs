@@ -16,6 +16,7 @@ module Ormolu.Printer.Meat.Common
     p_hsDoc,
     p_hsDocInline,
     p_hsDocWith,
+    isHaddockOnSameLine,
     multiLineIfDocumented,
     switchLayoutDocumented,
     hasLineHaddocks,
@@ -268,6 +269,16 @@ p_hsDocWith poHStyle hstyle needsNewline mayShareLine ldoc = do
         Caret -> "^"
         Asterisk n -> T.replicate n "*"
         Named name -> "$" <> T.pack name
+
+-- | Is this a one-line Haddock written after the given span, on the same line?
+isHaddockOnSameLine :: SrcSpan -> LHsDoc GhcPs -> Bool
+isHaddockOnSameLine itemSpan (L docSpan _) =
+  case (srcSpanToRealSrcSpan itemSpan, srcSpanToRealSrcSpan docSpan) of
+    (Just item, Just doc) ->
+      realSrcSpanEnd item <= realSrcSpanStart doc
+        && srcSpanEndLine item == srcSpanStartLine doc
+        && srcSpanStartLine doc == srcSpanEndLine doc
+    _ -> False
 
 -- | Lay the computation out on several lines if rendering the given
 -- fragment of the syntax tree will emit a Haddock as @--@ lines.

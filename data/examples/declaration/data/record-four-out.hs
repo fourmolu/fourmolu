@@ -2,12 +2,9 @@ module Main where
 
 -- | Something.
 data Foo = Foo
-    { fooX :: Int
-    -- ^ X
-    , fooY :: Int
-    -- ^ Y
-    , fooBar, fooBaz :: NonEmpty (Identity Bool)
-    -- ^ BarBaz
+    { fooX :: Int -- ^ X
+    , fooY :: Int -- ^ Y
+    , fooBar, fooBaz :: NonEmpty (Identity Bool) -- ^ BarBaz
     , fooGag
       , fooGog ::
         NonEmpty
@@ -17,7 +14,6 @@ data Foo = Foo
     -- ^ GagGog
     , fooFoo
       , barBar ::
-        Int
-    -- ^ Huh!
+        Int -- ^ Huh!
     }
     deriving (Eq, Show)

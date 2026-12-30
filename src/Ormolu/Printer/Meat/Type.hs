@@ -231,7 +231,10 @@ p_hsConDeclRecField field@HsConDeclRecField {..} = withFieldHaddocks $ do
         mapM_ (p_hsDocInline Pipe (With #endNewline)) doc
       action
       when (commaStyle == Leading) $
-        mapM_ (inciByFrac (-1) . (newline >>) . p_hsDocInline Caret (Without #endNewline)) doc
+        forM_ doc $ \doc' ->
+          if isHaddockOnSameLine (getLocA cdrf_spec.cdf_type) doc'
+            then space >> p_hsDocInline Caret (Without #endNewline) doc'
+            else inciByFrac (-1) $ newline >> p_hsDocInline Caret (Without #endNewline) doc'
 
 -- | This does not print 'cdf_doc' and 'cdf_multiplicity', as there is no
 -- single strategy for where to print them (see call sites).
