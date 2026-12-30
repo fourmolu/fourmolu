@@ -54,6 +54,7 @@ module Ormolu.Config
     LetStyle (..),
     InStyle (..),
     IfStyle (..),
+    GuardStyle (..),
     Unicode (..),
     ColumnLimit (..),
     NewlinesWithinClass (..),

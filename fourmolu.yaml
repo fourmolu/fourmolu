@@ -18,6 +18,7 @@ haddock-location-signature: auto
 let-style: inline
 in-style: right-align
 if-style: indented
+guard-style: trailing
 single-constraint-parens: always
 single-deriving-parens: always
 sort-constraints: false
